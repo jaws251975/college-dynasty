@@ -760,3 +760,300 @@ footer {
   .binder-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .pack-grid { grid-template-columns: repeat(5,1fr); }
 }
+
+
+/* =====================================
+   COLLEGE DYNASTY GAME UPDATE
+===================================== */
+
+.team-choice {
+  border: 1px solid #555;
+  background: #171717;
+  color: white;
+  padding: 16px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.team-choice.selected {
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 18px #d5b36a55;
+}
+
+.team-color {
+  display: block;
+  height: 6px;
+  background: var(--team);
+  margin-bottom: 12px;
+}
+
+.team-select-label {
+  display: block;
+  font-size: 10px;
+  margin-top: 8px;
+  color: #aaa;
+}
+
+.stickman-art {
+  width: 100%;
+  height: 100%;
+  max-height: 175px;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px #ffffff44);
+}
+
+.card-holo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: .25;
+  background: linear-gradient(
+    125deg,
+    transparent 10%,
+    #ffffff66 35%,
+    transparent 55%,
+    #b36bff33 75%,
+    transparent
+  );
+  background-size: 220% 220%;
+  animation: holoMove 4s linear infinite;
+  mix-blend-mode: screen;
+}
+
+@keyframes holoMove {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 200%; }
+}
+
+.rarity-rare {
+  box-shadow: 0 0 15px #42a5f566;
+}
+
+.rarity-elite {
+  box-shadow: 0 0 20px #b36bff88;
+}
+
+.rarity-legendary {
+  box-shadow: 0 0 25px #ffd45caa;
+  animation: legendaryPulse 2s infinite alternate;
+}
+
+.autograph-box {
+  position: absolute;
+  bottom: 30px;
+  left: 10%;
+  width: 80%;
+  height: 32px;
+  background: #fff;
+  border: 2px solid #d0d0d0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.autograph-scribble {
+  color: #111;
+  font-size: 23px;
+  font-family: cursive;
+  line-height: 16px;
+  transform: rotate(-5deg);
+}
+
+.autograph-label {
+  color: #555;
+  font-size: 6px;
+  letter-spacing: 1px;
+}
+
+.autograph-card {
+  border: 2px solid white;
+}
+
+.binder-card,
+.roster-player {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.binder-card-info,
+.roster-player-info {
+  text-align: center;
+  width: 100%;
+}
+
+.binder-action,
+.sell-button,
+.remove-roster-button {
+  display: block;
+  width: 100%;
+  padding: 9px;
+  margin-top: 7px;
+  background: #202020;
+  color: white;
+  border: 1px solid #777;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.sell-button {
+  border-color: #d5b36a;
+  color: #e5c77f;
+}
+
+.binder-action:disabled,
+.sell-button:disabled,
+.remove-roster-button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 18px;
+}
+
+.booster-wrapper {
+  perspective: 900px;
+  margin: 30px auto;
+  width: 210px;
+  height: 300px;
+}
+
+.booster {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: linear-gradient(135deg, #282828, #090909, #444);
+  border: 2px solid #d5b36a;
+  overflow: hidden;
+  box-shadow: 0 0 35px #d5b36a55;
+}
+
+.booster-top {
+  height: 18%;
+  background: linear-gradient(#aaa, #555);
+  border-bottom: 3px solid #d5b36a;
+  transition: transform .7s ease;
+  transform-origin: top;
+}
+
+.booster-body {
+  height: 65%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #d5b36a;
+  text-align: center;
+}
+
+.booster-brand {
+  letter-spacing: 5px;
+  font-size: 13px;
+}
+
+.booster-main {
+  font-size: 27px;
+  font-weight: 900;
+}
+
+.booster-sub {
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.booster-seal {
+  margin-top: 35px;
+  border: 1px solid #d5b36a;
+  padding: 7px;
+  font-size: 9px;
+}
+
+.booster-bottom {
+  height: 17%;
+  background: linear-gradient(#555, #222);
+  border-top: 2px solid #d5b36a;
+  transition: transform .7s ease;
+  transform-origin: bottom;
+}
+
+.booster-wrapper.ripping .booster-top {
+  transform: rotateX(125deg) translateY(-35px);
+}
+
+.booster-wrapper.ripping .booster-bottom {
+  transform: rotateX(-90deg) translateY(25px);
+}
+
+.booster-wrapper.ripping .booster-body {
+  animation: wrapperSplit .8s forwards;
+}
+
+@keyframes wrapperSplit {
+  0% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(.5) translateY(60px); opacity: 0; }
+}
+
+.revealed-card {
+  width: 240px;
+  margin: 20px auto;
+  animation: cardReveal .65s ease both;
+}
+
+.special-reveal {
+  filter: drop-shadow(0 0 20px #ffd45c88);
+}
+
+@keyframes confettiFall {
+  to {
+    transform: translateY(110vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+.pack-odds {
+  font-size: 10px;
+  color: #999;
+  line-height: 1.5;
+}
+
+.pack-buy:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.season-panel {
+  padding: 25px;
+  background: #151515;
+  border: 1px solid #555;
+}
+
+.season-record {
+  display: flex;
+  gap: 35px;
+  margin: 25px 0;
+}
+
+.season-record div {
+  display: flex;
+  flex-direction: column;
+}
+
+.season-record strong {
+  font-size: 32px;
+  color: #d5b36a;
+}
+
+.coming-soon {
+  color: #d5b36a;
+  font-size: 12px;
+  margin-top: 30px;
+}
