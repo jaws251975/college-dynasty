@@ -289,22 +289,22 @@ function updateHeader() {
   );
 }
 
+
 function showHome() {
   if (!game) return;
 
   const home = document.getElementById("homePage");
   if (!home) return;
 
-  const overall = getTeamOverall();
-
   home.innerHTML = `
     <div class="team-hero" style="--team:${getTeam(game.college).color}">
       <div class="hero-content">
-        <p class="eyebrow">YOUR COLLEGE DYNASTY</p>
+        <p class="eyebrow">COLLEGE DYNASTY · ULTIMATE TEAM</p>
         <h1>${game.college}</h1>
         <p>BUILD YOUR ROSTER. BUILD YOUR LEGACY.</p>
+
         <div class="hero-stats">
-          <div><strong>${overall}</strong><span>TEAM OVR</span></div>
+          <div><strong>${getTeamOverall()}</strong><span>TEAM OVR</span></div>
           <div><strong>${game.wins}-${game.losses}</strong><span>RECORD</span></div>
           <div><strong>${game.collection.length}</strong><span>CARDS</span></div>
         </div>
@@ -321,7 +321,7 @@ function showHome() {
       <div class="feature-card" onclick="showPage('collection')">
         <span class="feature-label">YOUR CARDS</span>
         <h2>MY BINDER</h2>
-        <p>View, manage, and sell your cards.</p>
+        <p>View, manage, and sell cards.</p>
       </div>
 
       <div class="feature-card" onclick="showPage('roster')">
@@ -330,13 +330,199 @@ function showHome() {
         <p>Build your ultimate lineup.</p>
       </div>
 
-      <div class="feature-card" onclick="showPage('season')">
-        <span class="feature-label">COMPETE</span>
-        <h2>DYNASTY</h2>
-        <p>Manage your season.</p>
+      <div class="feature-card" onclick="launchFootballGame()">
+        <span class="feature-label">ON THE FIELD</span>
+        <h2>PLAY FOOTBALL</h2>
+        <p>Take your team onto the field.</p>
       </div>
     </div>
   `;
+}
+
+
+// =========================================
+// ANIMATED FOOTBALL GAME
+// =========================================
+
+function launchFootballGame() {
+  let modal = document.getElementById("footballGame");
+
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "footballGame";
+    document.body.appendChild(modal);
+  }
+
+  const team = getTeam(game.college);
+
+  modal.innerHTML = `
+    <div class="football-game-panel">
+      <div class="football-game-header">
+        <div>
+          <p>COLLEGE DYNASTY</p>
+          <h2>${game.college} OFFENSE</h2>
+        </div>
+        <button onclick="closeFootballGame()">CLOSE</button>
+      </div>
+
+      <div class="football-scoreboard">
+        <span>${game.college}</span>
+        <strong id="gameScore">0 - 0</strong>
+        <span>OPPONENT</span>
+      </div>
+
+      <div class="football-field" id="footballField">
+        <div class="field-yard yard-20">20</div>
+        <div class="field-yard yard-40">40</div>
+        <div class="field-yard yard-60">60</div>
+        <div class="field-yard yard-80">80</div>
+
+        <div class="endzone">END ZONE</div>
+        <div class="field-lines"></div>
+
+        <div class="football-player qb" id="qb">
+          <span class="stick-head"></span>
+          <span class="stick-body"></span>
+          <span class="stick-arm left"></span>
+          <span class="stick-arm right"></span>
+          <span class="stick-leg left"></span>
+          <span class="stick-leg right"></span>
+          <span class="player-label">QB</span>
+        </div>
+
+        <div class="football-player receiver" id="receiver">
+          <span class="stick-head"></span>
+          <span class="stick-body"></span>
+          <span class="stick-arm left"></span>
+          <span class="stick-arm right"></span>
+          <span class="stick-leg left"></span>
+          <span class="stick-leg right"></span>
+          <span class="player-label">WR</span>
+        </div>
+
+        <div class="football-player runner" id="runner">
+          <span class="stick-head"></span>
+          <span class="stick-body"></span>
+          <span class="stick-arm left"></span>
+          <span class="stick-arm right"></span>
+          <span class="stick-leg left"></span>
+          <span class="stick-leg right"></span>
+          <span class="player-label">RB</span>
+        </div>
+
+        <div class="football-player defender defender-one">
+          <span class="stick-head"></span>
+          <span class="stick-body"></span>
+          <span class="stick-arm left"></span>
+          <span class="stick-arm right"></span>
+          <span class="stick-leg left"></span>
+          <span class="stick-leg right"></span>
+          <span class="player-label">DEF</span>
+        </div>
+
+        <div class="football-player defender defender-two">
+          <span class="stick-head"></span>
+          <span class="stick-body"></span>
+          <span class="stick-arm left"></span>
+          <span class="stick-arm right"></span>
+          <span class="stick-leg left"></span>
+          <span class="stick-leg right"></span>
+          <span class="player-label">DEF</span>
+        </div>
+
+        <div class="football-ball" id="footballBall">●</div>
+      </div>
+
+      <div class="play-controls">
+        <h3 id="playMessage">CHOOSE YOUR PLAY</h3>
+        <button onclick="runFootballPlay('pass')">PASS PLAY</button>
+        <button onclick="runFootballPlay('run')">RUN PLAY</button>
+      </div>
+    </div>
+  `;
+
+  modal.style.display = "flex";
+}
+
+function closeFootballGame() {
+  const modal = document.getElementById("footballGame");
+  if (modal) modal.style.display = "none";
+}
+
+let playRunning = false;
+
+function runFootballPlay(type) {
+  if (playRunning) return;
+
+  playRunning = true;
+
+  const qb = document.getElementById("qb");
+  const receiver = document.getElementById("receiver");
+  const runner = document.getElementById("runner");
+  const ball = document.getElementById("footballBall");
+  const message = document.getElementById("playMessage");
+
+  if (!qb || !receiver || !runner || !ball) {
+    playRunning = false;
+    return;
+  }
+
+  const team = getTeam(game.college);
+
+  message.textContent = type === "pass"
+    ? "QUARTERBACK DROPS BACK!"
+    : "HANDOFF! RUNNING BACK TAKES OFF!";
+
+  document.querySelectorAll(".football-player:not(.defender)").forEach(p => {
+    p.style.setProperty("--uniform", team.color);
+    p.style.setProperty("--uniform-secondary", team.secondary);
+  });
+
+  ball.style.display = "block";
+
+  if (type === "pass") {
+    qb.classList.add("throwing");
+    receiver.classList.add("running-route");
+
+    setTimeout(() => {
+      ball.classList.add("pass-ball");
+      message.textContent = "THE QUARTERBACK THROWS!";
+    }, 400);
+
+    setTimeout(() => {
+      receiver.classList.add("catching");
+      message.textContent = "CAUGHT! RECEIVER MOVES DOWNFIELD!";
+    }, 1200);
+
+    setTimeout(() => {
+      message.textContent = "PLAY COMPLETE!";
+      ball.classList.remove("pass-ball");
+      qb.classList.remove("throwing");
+      receiver.classList.remove("running-route", "catching");
+      finishFootballPlay();
+    }, 2300);
+
+  } else {
+    runner.classList.add("running-route");
+    qb.classList.add("handing-off");
+
+    setTimeout(() => {
+      ball.classList.add("run-ball");
+      message.textContent = "RUNNING BACK BREAKS THROUGH!";
+    }, 500);
+
+    setTimeout(() => {
+      message.textContent = "RUN COMPLETE!";
+      ball.classList.remove("run-ball");
+      runner.classList.remove("running-route");
+      qb.classList.remove("handing-off");
+      finishFootballPlay();
+    }, 2000);
+  }
+}
+
+function finishFootballPlay() {
+  playRunning = false;
 }
 
 function getTeamOverall() {
