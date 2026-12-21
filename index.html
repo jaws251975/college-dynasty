@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09111d">
+  <title>College Dynasty | Ultimate Team</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="logo">COLLEGE <span>DYNASTY</span></div>
+    <div class="currency">🪙 <span id="tokens">0</span></div>
+  </header>
+
+  <main>
+    <section id="setupScreen" class="screen">
+      <div class="hero">
+        <div class="eyebrow">ULTIMATE TEAM EXPERIENCE</div>
+        <h1>BUILD YOUR<br><span>DYNASTY.</span></h1>
+        <p>Choose your college. Build your roster. Chase the championship.</p>
+      </div>
+
+      <div class="panel">
+        <h2>CHOOSE YOUR COLLEGE</h2>
+        <p class="muted">Your journey starts here.</p>
+        <div id="teamGrid" class="team-grid"></div>
+        <button id="startButton" class="primary" disabled>
+          BUILD MY TEAM
+        </button>
+      </div>
+    </section>
+
+    <section id="homeScreen" class="screen hidden">
+      <div class="hero home-hero">
+        <div class="eyebrow">YOUR FOOTBALL PROGRAM</div>
+        <h1 id="teamHeading">YOUR DYNASTY</h1>
+        <p id="teamSubtitle">The road to the championship starts now.</p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat">
+          <span>TEAM OVR</span>
+          <strong id="teamOvr">70</strong>
+        </div>
+        <div class="stat">
+          <span>RECORD</span>
+          <strong id="record">0-0</strong>
+        </div>
+        <div class="stat">
+          <span>RANK</span>
+          <strong id="rank">—</strong>
+        </div>
+      </div>
+
+      <div class="menu-grid">
+        <button class="menu-card" data-page="play">
+          🏈<strong>PLAY GAME</strong>
+          <small>Take the field</small>
+        </button>
+        <button class="menu-card" data-page="packs">
+          🎴<strong>PACK STORE</strong>
+          <small>Find your next star</small>
+        </button>
+        <button class="menu-card" data-page="roster">
+          👥<strong>MY ROSTER</strong>
+          <small>Manage your players</small>
+        </button>
+        <button class="menu-card" data-page="collection">
+          🗂️<strong>COLLECTION</strong>
+          <small>View your cards</small>
+        </button>
+        <button class="menu-card" data-page="rankings">
+          🏆<strong>RANKINGS</strong>
+          <small>National standings</small>
+        </button>
+        <button class="menu-card" data-page="season">
+          📅<strong>DYNASTY MODE</strong>
+          <small>Your championship journey</small>
+        </button>
+      </div>
+
+      <div id="pageContent" class="panel hidden"></div>
+    </section>
+  </main>
+
+  <footer>
+    COLLEGE DYNASTY © 2026 · UNOFFICIAL FAN-MADE GAME
+  </footer>
+
+  <script src="game.js"></script>
+</body>
+</html>
