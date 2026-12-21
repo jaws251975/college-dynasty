@@ -235,8 +235,8 @@ function startGame() {
   const setup = document.getElementById("setupScreen");
   const screen = document.getElementById("gameScreen");
 
-  if (setup) setup.style.display = "none";
-  if (screen) screen.style.display = "block";
+setScreenVisible(setup, false);
+setScreenVisible(screen, true);
 
   updateHeader();
   showHome();
