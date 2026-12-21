@@ -112,6 +112,41 @@ l
         <div class="page-heading"><p class="eyebrow">YOUR CHAMPIONSHIP JOURNEY</p><h1>DYNASTY MODE</h1></div>
         <div id="seasonContent"></div>
       </section>
+      <section id="matchPage" class="page hidden">
+  <div class="page-heading">
+    <p class="eyebrow">ON THE FIELD</p>
+    <h1 id="matchTitle">GAME DAY</h1>
+  </div>
+
+  <div class="match-scoreboard">
+    <strong id="matchScore">0 - 0</strong>
+    <span id="matchSituation">1ST & 10 · YOUR BALL</span>
+  </div>
+
+  <canvas id="footballField" width="900" height="500"></canvas>
+
+  <div class="match-message" id="matchMessage">
+    Move your quarterback, then choose RUN or THROW.
+  </div>
+
+  <div class="football-controls">
+    <div class="movement-controls">
+      <button onclick="moveQB(-1,0)">◀</button>
+      <button onclick="moveQB(0,-1)">▲</button>
+      <button onclick="moveQB(0,1)">▼</button>
+      <button onclick="moveQB(1,0)">▶</button>
+    </div>
+    <div class="action-controls">
+      <button onclick="runPlay()">RUN</button>
+      <button onclick="throwPass()">THROW</button>
+      <button onclick="snapBall()">SNAP</button>
+    </div>
+  </div>
+
+  <button class="season-button" onclick="finishPlayableGame()" id="finishMatchButton">
+    END GAME
+  </button>
+</section>
 
       <section id="trophiesPage" class="page hidden">
         <div class="page-heading"><p class="eyebrow">YOUR PROGRAM'S HISTORY</p><h1>TROPHY ROOM</h1></div>
