@@ -262,13 +262,26 @@ function continueGame() {
   showPage("home");
 }
 
-function showSetup() {
-  const setup = document.getElementById("setupScreen");
-  const screen = document.getElementById("gameScreen");
 
-  if (setup) setup.style.display = "block";
-  if (screen) screen.style.display = "none";
+function setScreenVisible(element, visible) {
+  if (!element) return;
+
+  element.classList.toggle("hidden", !visible);
+  element.style.display = visible ? "block" : "none";
 }
+
+function showSetup() {
+  setScreenVisible(
+    document.getElementById("setupScreen"),
+    true
+  );
+
+  setScreenVisible(
+    document.getElementById("gameScreen"),
+    false
+  );
+}
+
 
 
 // =========================================
