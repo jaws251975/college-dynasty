@@ -1271,44 +1271,60 @@ function renderSeason() {
 // INITIALIZATION
 // =========================================
 
+
 document.addEventListener("DOMContentLoaded", () => {
-  renderTeams();
+  try {
+    renderTeams();
 
-  const startButton = document.getElementById("startButton");
+    const startButton = document.getElementById("startButton");
 
-  if (startButton) {
-    startButton.disabled = true;
-    startButton.addEventListener("click", startGame);
-  }
+    if (startButton) {
+      startButton.disabled = true;
+      startButton.addEventListener("click", startGame);
+    }
 
-  const filter = document.getElementById("binderFilter");
+    const filter = document.getElementById("binderFilter");
 
-  if (filter) {
-    filter.addEventListener("change", renderBinder);
-  }
+    if (filter) {
+      filter.addEventListener("change", renderBinder);
+    }
 
-  // Navigation
-  document.querySelectorAll(".nav-tab").forEach(button => {
-    button.addEventListener("click", () => {
-      showPage(button.dataset.page);
+    document.querySelectorAll(".nav-tab").forEach(button => {
+      button.addEventListener("click", () => {
+        showPage(button.dataset.page);
+      });
     });
-  });
 
-  const savedGame = loadGame();
+    const savedGame = loadGame();
 
-  if (savedGame) {
-    game = savedGame;
+    if (savedGame) {
+      game = savedGame;
 
-    const setup = document.getElementById("setupScreen");
-    const screen = document.getElementById("gameScreen");
+      setScreenVisible(
+        document.getElementById("setupScreen"),
+        false
+      );
 
-    if (setup) setup.style.display = "none";
-    if (screen) screen.style.display = "block";
+      setScreenVisible(
+        document.getElementById("gameScreen"),
+        true
+      );
 
-    updateHeader();
-    showHome();
-    showPage("home");
-  } else {
-    showSetup();
+      updateHeader();
+      showPage("home");
+    } else {
+      showSetup();
+    }
+
+  } catch (error) {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<div style="position:fixed;bottom:10px;left:10px;right:10px;background:#500;color:white;padding:15px;z-index:99999;">
+        GAME ERROR: ${error.message}
+      </div>`
+    );
+
+    console.error("College Dynasty error:", error);
   }
 });
+
