@@ -700,7 +700,7 @@ function showPackIntro() {
   const content = document.getElementById("openingContent");
 
   if (!overlay || !content) return;
-
+overlay.classList.remove("hidden");
   overlay.style.display = "flex";
 
   content.innerHTML = `
