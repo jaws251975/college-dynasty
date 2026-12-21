@@ -494,3 +494,82 @@ footer {
   .binder-grid,.roster-grid { grid-template-columns:repeat(4,1fr); }
   .trophy-case { grid-template-columns:repeat(4,1fr); }
 }
+/* PLAYABLE FOOTBALL GAME */
+
+.match-scoreboard {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:15px;
+  margin-bottom:12px;
+  background:#171717;
+  border:1px solid var(--gold);
+}
+
+.match-scoreboard strong {
+  color:var(--gold);
+  font-size:25px;
+}
+
+.match-scoreboard span {
+  color:#ddd;
+  font-size:11px;
+  font-weight:bold;
+}
+
+#footballField {
+  display:block;
+  width:100%;
+  height:auto;
+  background:#176b36;
+  border:3px solid #ddd;
+  border-radius:5px;
+  touch-action:none;
+}
+
+.match-message {
+  padding:14px;
+  margin:12px 0;
+  text-align:center;
+  background:#171717;
+  border:1px solid #444;
+  color:var(--gold);
+  font-weight:bold;
+}
+
+.football-controls {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:15px;
+  margin:15px 0;
+}
+
+.movement-controls,
+.action-controls {
+  display:grid;
+  grid-template-columns:repeat(2, minmax(65px,1fr));
+  gap:8px;
+}
+
+.football-controls button {
+  min-height:52px;
+  padding:12px;
+  background:#242424;
+  border:1px solid var(--gold);
+  color:var(--gold);
+  font-weight:900;
+  border-radius:5px;
+}
+
+.action-controls button {
+  min-width:90px;
+  background:#332817;
+}
+
+@media(min-width:700px) {
+  .football-controls {
+    justify-content:center;
+  }
+}
