@@ -243,6 +243,7 @@ setScreenVisible(screen, true);
   showPage("home");
 }
 
+
 function continueGame() {
   game = loadGame();
 
@@ -251,16 +252,21 @@ function continueGame() {
     return;
   }
 
-  const setup = document.getElementById("setupScreen");
-  const screen = document.getElementById("gameScreen");
+  setScreenVisible(
+    document.getElementById("setupScreen"),
+    false
+  );
 
-  if (setup) setup.style.display = "none";
-  if (screen) screen.style.display = "block";
+  setScreenVisible(
+    document.getElementById("gameScreen"),
+    true
+  );
 
   updateHeader();
   showHome();
   showPage("home");
 }
+
 
 
 function setScreenVisible(element, visible) {
