@@ -1,571 +1,1102 @@
 
-const teams = [
-  {name:"Alabama",color:"#9E1B32",secondary:"#FFFFFF"},
-  {name:"Auburn",color:"#0C2340",secondary:"#E87722"},
-  {name:"Arkansas",color:"#9D2235",secondary:"#FFFFFF"},
-  {name:"Florida",color:"#0021A5",secondary:"#FA4616"},
-  {name:"Georgia",color:"#BA0C2F",secondary:"#000000"},
-  {name:"Kentucky",color:"#0033A0",secondary:"#FFFFFF"},
-  {name:"LSU",color:"#461D7C",secondary:"#FDD023"},
-  {name:"Mississippi State",color:"#660000",secondary:"#FFFFFF"},
-  {name:"Missouri",color:"#000000",secondary:"#F1B82D"},
-  {name:"Oklahoma",color:"#841617",secondary:"#FFFFFF"},
-  {name:"Ole Miss",color:"#CE1126",secondary:"#14213D"},
-  {name:"South Carolina",color:"#73000A",secondary:"#000000"},
-  {name:"Tennessee",color:"#FF8200",secondary:"#FFFFFF"},
-  {name:"Texas",color:"#BF5700",secondary:"#FFFFFF"},
-  {name:"Texas A&M",color:"#500000",secondary:"#FFFFFF"},
-  {name:"Vanderbilt",color:"#000000",secondary:"#BDAA7D"}
+/* =========================================
+   COLLEGE DYNASTY: ULTIMATE TEAM
+   Main Game Engine
+========================================= */
+
+const TEAMS = [
+  { name: "Alabama", color: "#9E1B32", secondary: "#FFFFFF" },
+  { name: "Auburn", color: "#0C2340", secondary: "#E87722" },
+  { name: "Arkansas", color: "#9D2235", secondary: "#FFFFFF" },
+  { name: "Florida", color: "#0021A5", secondary: "#FA4616" },
+  { name: "Georgia", color: "#BA0C2F", secondary: "#FFFFFF" },
+  { name: "Kentucky", color: "#0033A0", secondary: "#FFFFFF" },
+  { name: "LSU", color: "#461D7C", secondary: "#FDD023" },
+  { name: "Mississippi State", color: "#660000", secondary: "#FFFFFF" },
+  { name: "Missouri", color: "#000000", secondary: "#F1B82D" },
+  { name: "Oklahoma", color: "#841617", secondary: "#FFFFFF" },
+  { name: "Ole Miss", color: "#CE1126", secondary: "#FFFFFF" },
+  { name: "South Carolina", color: "#73000A", secondary: "#FFFFFF" },
+  { name: "Tennessee", color: "#FF8200", secondary: "#FFFFFF" },
+  { name: "Texas", color: "#BF5700", secondary: "#FFFFFF" },
+  { name: "Texas A&M", color: "#500000", secondary: "#FFFFFF" },
+  { name: "Vanderbilt", color: "#000000", secondary: "#BDAA7D" }
 ];
 
-const firstNames = [
-  "Kaleb","Marcus","Darius","Jalen","Tyler",
-  "Cameron","Jordan","Malik","Ethan","Dylan",
-  "Trey","Brandon","Isaiah","Xavier","Mason",
-  "Devin","Andre","Jayden","Carter","Elijah",
-  "Micah","Logan","Tristan","Noah","Rashad",
-  "Colton","Kendrick","Avery","Dante","Malachi"
+const PACKS = [
+  { name: "Starter Pack", cost: 0, cards: 5, odds: [75, 20, 4, 1], starter: true },
+  { name: "Bronze Pack", cost: 100, cards: 5, odds: [65, 25, 8, 2] },
+  { name: "Silver Pack", cost: 250, cards: 5, odds: [50, 32, 14, 4] },
+  { name: "Gold Pack", cost: 500, cards: 5, odds: [35, 35, 22, 8] },
+  { name: "SEC Pack", cost: 750, cards: 4, odds: [25, 35, 28, 12] },
+  { name: "Elite Pack", cost: 1000, cards: 4, odds: [15, 30, 35, 20] },
+  { name: "All-Star Pack", cost: 1500, cards: 3, odds: [10, 25, 40, 25] },
+  { name: "Championship Pack", cost: 2000, cards: 3, odds: [5, 20, 40, 35] },
+  { name: "Diamond Pack", cost: 3000, cards: 2, odds: [2, 13, 40, 45] },
+  { name: "Dynasty Pack", cost: 5000, cards: 2, odds: [0, 10, 35, 55] }
 ];
 
-const lastNames = [
-  "Witherspoon","Bennett","Crawford","Mitchell","Hayes",
-  "Jackson","Reed","Foster","Turner","Brooks",
-  "Washington","Parker","Coleman","Richardson","Ward",
-  "Griffin","Morgan","Edwards","Harris","Price",
-  "Campbell","Robinson","Wright","Jenkins","Morris",
-  "Sullivan","Thompson","Carter","Davis","Anderson"
-];
+const RARITIES = ["Base", "Rare", "Elite", "Legendary"];
 
-const positions = [
-  "QB","RB","RB","WR","WR","WR","TE",
-  "OL","OL","OL","DL","LB","CB","S","CB"
-];
-
-const rarityColors = {
-  Base:"#a5a5a5",
-  Rare:"#83c6ee",
-  Elite:"#e5bc59",
-  Legendary:"#e9a7ff"
+const RARITY_COLORS = {
+  Base: "#aeb4bd",
+  Rare: "#42a5f5",
+  Elite: "#b36bff",
+  Legendary: "#ffd45c"
 };
 
-const rarityBonus = {
-  Base:0,
-  Rare:3,
-  Elite:6,
-  Legendary:9
+const RARITY_BONUS = {
+  Base: 0,
+  Rare: 3,
+  Elite: 6,
+  Legendary: 9
 };
 
-const packs = [
-  {name:"Starter Pack",cost:0,count:5,odds:[75,20,4,1],color:"#aaa",description:"Your first five players."},
-  {name:"Bronze Pack",cost:100,count:5,odds:[65,25,8,2],color:"#ad8055",description:"A basic collection builder."},
-  {name:"Silver Pack",cost:250,count:5,odds:[50,32,14,4],color:"#bfc8d1",description:"A chance at something special."},
-  {name:"Gold Pack",cost:500,count:5,odds:[35,35,22,8],color:"#e2bd61",description:"More elite talent."},
-  {name:"SEC Pack",cost:750,count:4,odds:[25,35,28,12],color:"#e2bd61",description:"Conference collection."},
-  {name:"Elite Pack",cost:1000,count:4,odds:[15,30,35,20],color:"#d6a5f1",description:"A serious upgrade."},
-  {name:"All-Star Pack",cost:1500,count:3,odds:[10,25,40,25],color:"#85c8ed",description:"High-end talent."},
-  {name:"Championship Pack",cost:2000,count:3,odds:[5,20,40,35],color:"#f0c96c",description:"Championship-level pulls."},
-  {name:"Diamond Pack",cost:3000,count:2,odds:[2,13,40,45],color:"#91d9ee",description:"Loaded with elite chances."},
-  {name:"Dynasty Pack",cost:5000,count:2,odds:[0,10,35,55],color:"#e8ca77",description:"The ultimate pack."}
-];
-
-let selectedTeam = null;
-let game = JSON.parse(localStorage.getItem("collegeDynastySave")) || null;
+let game = null;
 let pendingCards = [];
 let revealIndex = 0;
 let currentPack = null;
+let selectedTeam = null;
 
-const $ = id => document.getElementById(id);
+const PLAYER_DATABASE =
+  typeof PLAYERS !== "undefined" ? PLAYERS : [];
+
+
+// =========================================
+// SAVE SYSTEM
+// =========================================
 
 function saveGame() {
-  localStorage.setItem("collegeDynastySave",JSON.stringify(game));
+  if (!game) return;
+
+  localStorage.setItem(
+    "collegeDynastySave",
+    JSON.stringify(game)
+  );
 }
 
-function makePlayers() {
-  const players = [];
+function loadGame() {
+  try {
+    const saved = localStorage.getItem("collegeDynastySave");
 
-  teams.forEach((team,teamIndex) => {
-    for (let i=0;i<15;i++) {
-      const first = firstNames[(teamIndex*7+i*3)%firstNames.length];
-      const last = lastNames[(teamIndex*11+i*5)%lastNames.length];
+    if (!saved) return null;
 
-      const position = positions[i];
+    const data = JSON.parse(saved);
 
-      let rating = 74 + ((teamIndex*3+i*7)%16);
+    if (!data || !data.college) return null;
 
-      if (position==="QB" && i===0) rating+=5;
-      if (i===0) rating+=2;
+    if (!Array.isArray(data.collection)) data.collection = [];
+    if (!Array.isArray(data.roster)) data.roster = [];
 
-      players.push({
-        id:team.name.toLowerCase().replaceAll(" ","-")+"-"+i,
-        name:first+" "+last,
-        team:team.name,
-        color:team.color,
-        secondary:team.secondary,
-        position,
-        baseRating:Math.min(91,rating)
-      });
+    if (typeof data.tokens !== "number") data.tokens = 1250;
+
+    if (typeof data.openedStarter !== "boolean") {
+      data.openedStarter = false;
     }
-  });
 
-  return players;
+    if (typeof data.wins !== "number") data.wins = 0;
+    if (typeof data.losses !== "number") data.losses = 0;
+    if (typeof data.season !== "number") data.season = 1;
+
+    return data;
+  } catch (error) {
+    console.error("Could not load save:", error);
+    return null;
+  }
 }
 
-const players = makePlayers();
 
-function makeCard(player,rarity) {
-  const overall = Math.min(99,player.baseRating+rarityBonus[rarity]);
+// =========================================
+// PLAYER AND TEAM HELPERS
+// =========================================
 
-  return {
-    cardId:player.id+"-"+rarity,
-    playerId:player.id,
-    name:player.name,
-    team:player.team,
-    color:player.color,
-    secondary:player.secondary,
-    position:player.position,
-    overall,
-    rarity
+function getTeam(name) {
+  return TEAMS.find(team => team.name === name) || {
+    name: name || "SEC",
+    color: "#555555",
+    secondary: "#FFFFFF"
   };
 }
 
-function getPlayer(playerId) {
-  return players.find(p=>p.id===playerId);
+function getPlayerPool() {
+  return PLAYER_DATABASE.filter(player =>
+    TEAMS.some(team => team.name === player.team)
+  );
+}
+
+function randomPlayer() {
+  const pool = getPlayerPool();
+
+  if (!pool.length) {
+    alert("No players were found. Check that players.js loads before game.js.");
+    return null;
+  }
+
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function makeCard(player, rarity) {
+  const team = getTeam(player.team);
+
+  const autograph = Math.random() < 0.025;
+
+  const overall = Math.min(
+    99,
+    Number(player.rating || 75) + RARITY_BONUS[rarity]
+  );
+
+  return {
+    id: "card_" + Date.now() + "_" + Math.random().toString(36).slice(2, 9),
+    name: player.name,
+    position: player.position,
+    team: player.team,
+    overall,
+    rarity,
+    autograph,
+    color: team.color,
+    secondary: team.secondary
+  };
 }
 
 function rollRarity(odds) {
-  const roll=Math.random()*100;
-  let total=0;
+  const roll = Math.random() * 100;
+  let total = 0;
 
-  const tiers=["Base","Rare","Elite","Legendary"];
+  for (let i = 0; i < odds.length; i++) {
+    total += odds[i];
 
-  for(let i=0;i<4;i++) {
-    total+=odds[i];
-    if(roll<total) return tiers[i];
+    if (roll < total) {
+      return RARITIES[i];
+    }
   }
 
   return "Base";
 }
 
-function renderTeams() {
-  $("teamGrid").innerHTML="";
 
-  teams.forEach(team=>{
-    const button=document.createElement("button");
-    button.className="team-option";
-    button.style.setProperty("--team",team.color);
-    button.innerHTML=`
-      ${team.name}
-      <small>SEC PROGRAM</small>
+// =========================================
+// START GAME
+// =========================================
+
+function renderTeams() {
+  const grid = document.getElementById("teamGrid");
+  if (!grid) return;
+
+  grid.innerHTML = "";
+
+  TEAMS.forEach(team => {
+    const button = document.createElement("button");
+
+    button.className = "team-choice";
+    button.style.setProperty("--team", team.color);
+
+    button.innerHTML = `
+      <span class="team-color"></span>
+      <strong>${team.name}</strong>
+      <span class="team-select-label">SELECT TEAM</span>
     `;
 
-    button.onclick=()=>{
-      selectedTeam=team;
+    button.onclick = () => {
+      selectedTeam = team.name;
 
-      document.querySelectorAll(".team-option")
-        .forEach(b=>b.classList.remove("selected"));
+      document.querySelectorAll(".team-choice").forEach(item => {
+        item.classList.remove("selected");
+      });
 
       button.classList.add("selected");
-      $("startButton").disabled=false;
+
+      const startButton = document.getElementById("startButton");
+      if (startButton) startButton.disabled = false;
     };
 
-    $("teamGrid").appendChild(button);
+    grid.appendChild(button);
   });
 }
 
 function startGame() {
-  if(!selectedTeam) return;
+  if (!selectedTeam) {
+    alert("Choose your college first!");
+    return;
+  }
 
-  game={
-    college:selectedTeam.name,
-    tokens:1250,
-    wins:0,
-    losses:0,
-    season:1,
-    collection:[],
-    roster:[],
-    openedStarter:false
+  game = {
+    college: selectedTeam,
+    tokens: 1250,
+    wins: 0,
+    losses: 0,
+    season: 1,
+    collection: [],
+    roster: [],
+    openedStarter: false
   };
 
-  const starter=players
-    .filter(p=>p.team===game.college)
-    .slice(0,5)
-    .map(p=>makeCard(p,"Base"));
-
-  game.collection=starter;
-  game.roster=starter.slice(0,3).map(c=>c.cardId);
-
-  game.openedStarter=true;
-
   saveGame();
+
+  const setup = document.getElementById("setupScreen");
+  const screen = document.getElementById("gameScreen");
+
+  if (setup) setup.style.display = "none";
+  if (screen) screen.style.display = "block";
+
+  updateHeader();
   showHome();
+  showPage("home");
+}
+
+function continueGame() {
+  game = loadGame();
+
+  if (!game) {
+    showSetup();
+    return;
+  }
+
+  const setup = document.getElementById("setupScreen");
+  const screen = document.getElementById("gameScreen");
+
+  if (setup) setup.style.display = "none";
+  if (screen) screen.style.display = "block";
+
+  updateHeader();
+  showHome();
+  showPage("home");
+}
+
+function showSetup() {
+  const setup = document.getElementById("setupScreen");
+  const screen = document.getElementById("gameScreen");
+
+  if (setup) setup.style.display = "block";
+  if (screen) screen.style.display = "none";
+}
+
+
+// =========================================
+// HEADER AND HOME
+// =========================================
+
+function updateHeader() {
+  if (!game) return;
+
+  const tokens = document.getElementById("tokens");
+  if (tokens) tokens.textContent = game.tokens.toLocaleString();
+
+  const team = getTeam(game.college);
+
+  document.documentElement.style.setProperty(
+    "--team",
+    team.color
+  );
 }
 
 function showHome() {
-  $("setupScreen").classList.add("hidden");
-  $("gameScreen").classList.remove("hidden");
-  updateHeader();
+  if (!game) return;
 
-  const team=teams.find(t=>t.name===game.college);
+  const home = document.getElementById("homePage");
+  if (!home) return;
 
-  $("teamHeading").textContent=team.name.toUpperCase()+" DYNASTY";
-  $("teamHero").style.setProperty("--team",team.color);
-  $("teamHero").style.borderColor=team.color;
+  const overall = getTeamOverall();
 
-  document.querySelector(".stadium-background").style.background=`
-    radial-gradient(ellipse at 50% 0%, ${team.color}66, transparent 65%),
-    linear-gradient(#171717,#080808 70%)
+  home.innerHTML = `
+    <div class="team-hero" style="--team:${getTeam(game.college).color}">
+      <div class="hero-content">
+        <p class="eyebrow">YOUR COLLEGE DYNASTY</p>
+        <h1>${game.college}</h1>
+        <p>BUILD YOUR ROSTER. BUILD YOUR LEGACY.</p>
+        <div class="hero-stats">
+          <div><strong>${overall}</strong><span>TEAM OVR</span></div>
+          <div><strong>${game.wins}-${game.losses}</strong><span>RECORD</span></div>
+          <div><strong>${game.collection.length}</strong><span>CARDS</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-grid">
+      <div class="feature-card" onclick="showPage('packs')">
+        <span class="feature-label">COLLECT</span>
+        <h2>PACK STORE</h2>
+        <p>Discover your next superstar.</p>
+      </div>
+
+      <div class="feature-card" onclick="showPage('collection')">
+        <span class="feature-label">YOUR CARDS</span>
+        <h2>MY BINDER</h2>
+        <p>View, manage, and sell your cards.</p>
+      </div>
+
+      <div class="feature-card" onclick="showPage('roster')">
+        <span class="feature-label">YOUR TEAM</span>
+        <h2>MY ROSTER</h2>
+        <p>Build your ultimate lineup.</p>
+      </div>
+
+      <div class="feature-card" onclick="showPage('season')">
+        <span class="feature-label">COMPETE</span>
+        <h2>DYNASTY</h2>
+        <p>Manage your season.</p>
+      </div>
+    </div>
   `;
-
-  $("record").textContent=game.wins+"-"+game.losses;
-  $("teamOvr").textContent=getTeamOverall();
-}
-
-function updateHeader() {
-  $("tokens").textContent=game.tokens.toLocaleString();
 }
 
 function getTeamOverall() {
-  if(!game.roster.length) return 70;
+  if (!game || !game.roster.length) return 0;
 
-  const cards=game.roster
-    .map(id=>game.collection.find(c=>c.cardId===id))
-    .filter(Boolean);
+  const total = game.roster.reduce(
+    (sum, card) => sum + card.overall,
+    0
+  );
 
-  if(!cards.length) return 70;
-
-  return Math.round(cards.reduce((sum,c)=>sum+c.overall,0)/cards.length);
+  return Math.round(total / game.roster.length);
 }
+
+
+// =========================================
+// PAGE NAVIGATION
+// =========================================
 
 function showPage(page) {
-  const pages=["home","packs","collection","roster","rankings","season"];
+  if (!game) return;
 
-  pages.forEach(name=>{
-    $(name+"Page").classList.toggle("hidden",name!==page);
+  const pages = [
+    "home",
+    "packs",
+    "collection",
+    "roster",
+    "rankings",
+    "season"
+  ];
+
+  pages.forEach(name => {
+    const element = document.getElementById(name + "Page");
+    if (element) {
+      element.style.display = name === page ? "block" : "none";
+    }
   });
 
-  document.querySelectorAll(".nav-tab").forEach(tab=>{
-    tab.classList.toggle("active",tab.dataset.page===page);
+  document.querySelectorAll(".nav-tab").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === page
+    );
   });
 
-  if(page==="packs") renderPacks();
-  if(page==="collection") renderBinder();
-  if(page==="roster") renderRoster();
-
-  window.scrollTo({top:0,behavior:"smooth"});
+  if (page === "home") showHome();
+  if (page === "packs") renderPacks();
+  if (page === "collection") renderBinder();
+  if (page === "roster") renderRoster();
+  if (page === "rankings") renderRankings();
+  if (page === "season") renderSeason();
 }
 
+
+// =========================================
+// PACK STORE
+// =========================================
+
 function renderPacks() {
-  $("packGrid").innerHTML="";
+  const grid = document.getElementById("packGrid");
+  if (!grid) return;
 
-  packs.forEach((pack,index)=>{
-    const card=document.createElement("div");
-    card.className="pack-card";
-    card.style.setProperty("--pack-color",pack.color);
+  grid.innerHTML = "";
 
-    const chances=pack.odds;
+  PACKS.forEach((pack, index) => {
+    const locked = pack.starter && game.openedStarter;
 
-    card.innerHTML=`
-      <div>
-        <div class="pack-art"></div>
-        <h3>${pack.name}</h3>
-        <p>${pack.description}</p>
-        <p>${pack.count} cards per pack</p>
-        <p>Base ${chances[0]}% · Rare ${chances[1]}%</p>
-        <p>Elite ${chances[2]}% · Legendary ${chances[3]}%</p>
+    const oddsText = `
+      Base ${pack.odds[0]}% /
+      Rare ${pack.odds[1]}% /
+      Elite ${pack.odds[2]}% /
+      Legendary ${pack.odds[3]}%
+    `;
+
+    const card = document.createElement("div");
+    card.className = "pack-card";
+
+    card.innerHTML = `
+      <div class="pack-art pack-${index}">
+        <div class="pack-logo">CD</div>
+        <div class="pack-name">${pack.name}</div>
       </div>
-      <button class="pack-buy">
-        ${pack.cost===0?"OPEN FREE":"OPEN · "+pack.cost.toLocaleString()+" TOKENS"}
+
+      <h3>${pack.name}</h3>
+      <p>${pack.cards} PLAYER CARDS</p>
+      <p class="pack-odds">${oddsText}</p>
+
+      <button
+        class="pack-buy"
+        ${locked ? "disabled" : ""}
+        onclick="openPack(${index})"
+      >
+        ${locked ? "ALREADY OPENED" :
+          pack.cost === 0 ? "CLAIM FREE PACK" :
+          pack.cost.toLocaleString() + " TOKENS"}
       </button>
     `;
 
-    card.querySelector("button").onclick=()=>openPack(index);
-    $("packGrid").appendChild(card);
+    grid.appendChild(card);
   });
 }
 
 function openPack(index) {
-  const pack=packs[index];
+  if (!game) return;
 
-  if(pack.cost>game.tokens) {
-    alert("You need more tokens for this pack.");
+  const pack = PACKS[index];
+  if (!pack) return;
+
+  if (pack.starter && game.openedStarter) {
+    alert("You can only claim one free Starter Pack per save!");
     return;
   }
 
-  game.tokens-=pack.cost;
-  saveGame();
-  updateHeader();
-
-  currentPack=pack;
-  pendingCards=[];
-
-  const playerPool=players.filter(p=>p.team===game.college);
-
-  for(let i=0;i<pack.count;i++) {
-    const player=playerPool[
-      Math.floor(Math.random()*playerPool.length)
-    ];
-
-    const rarity=rollRarity(pack.odds);
-    pendingCards.push(makeCard(player,rarity));
+  if (game.tokens < pack.cost) {
+    alert("You need more tokens for this pack!");
+    return;
   }
 
-  revealIndex=0;
+  const pool = getPlayerPool();
 
-  $("openingOverlay").classList.remove("hidden");
-  $("openingOverlay").classList.toggle(
-    "legendary-screen",
-    index>=7
-  );
+  if (!pool.length) {
+    alert("Your player database is empty. Check players.js.");
+    return;
+  }
+
+  if (pack.starter) {
+    game.openedStarter = true;
+  }
+
+  game.tokens -= pack.cost;
+
+  pendingCards = [];
+
+  for (let i = 0; i < pack.cards; i++) {
+    const player = randomPlayer();
+
+    if (!player) continue;
+
+    const rarity = rollRarity(pack.odds);
+    pendingCards.push(makeCard(player, rarity));
+  }
+
+  currentPack = pack;
+  revealIndex = 0;
+
+  saveGame();
+  updateHeader();
 
   showPackIntro();
 }
 
-function showPackIntro() {
-  const content=$("openingContent");
 
-  content.innerHTML=`
-    <div class="opening-title">${currentPack.name.toUpperCase()}</div>
-    <h2>YOUR NEXT BIG PULL?</h2>
-    <div class="booster" id="booster" style="
-      --pack-color:${currentPack.color};
-      --pack-glow:${currentPack.color}88
-    ">
-      <span>COLLEGE</span>
-      <span>DYNASTY</span>
-      <small>ULTIMATE TEAM</small>
+// =========================================
+// PACK OPENING ANIMATION
+// =========================================
+
+function showPackIntro() {
+  const overlay = document.getElementById("openingOverlay");
+  const content = document.getElementById("openingContent");
+
+  if (!overlay || !content) return;
+
+  overlay.style.display = "flex";
+
+  content.innerHTML = `
+    <div class="opening-title">
+      <p>COLLEGE DYNASTY PRESENTS</p>
+      <h2>${currentPack.name}</h2>
+      <p>YOUR NEXT SUPERSTAR IS INSIDE</p>
     </div>
-    <p>Tap the pack to open it.</p>
-    <div class="reveal-actions">
-      <button onclick="revealPack()">OPEN PACK</button>
+
+    <div class="booster-wrapper" id="boosterWrapper">
+      <div class="booster">
+        <div class="booster-top"></div>
+        <div class="booster-body">
+          <div class="booster-brand">COLLEGE</div>
+          <div class="booster-main">DYNASTY</div>
+          <div class="booster-sub">ULTIMATE TEAM</div>
+          <div class="booster-seal">OFFICIAL PLAYER PACK</div>
+        </div>
+        <div class="booster-bottom"></div>
+      </div>
     </div>
+
+    <button class="reveal-button" onclick="revealPack()">
+      RIP OPEN PACK
+    </button>
   `;
 }
 
 function revealPack() {
-  const booster=$("booster");
+  const wrapper = document.getElementById("boosterWrapper");
+  const button = document.querySelector(".reveal-button");
 
-  if(booster) {
-    booster.classList.add("opening");
-  }
+  if (!wrapper || wrapper.classList.contains("ripping")) return;
 
-  setTimeout(()=>{
+  wrapper.classList.add("ripping");
+
+  if (button) button.disabled = true;
+
+  setTimeout(() => {
     showNextCard();
-  },650);
-}
-
-function createCardHTML(card) {
-  const glow=rarityColors[card.rarity];
-
-  return `
-    <div class="player-card rarity-${card.rarity}"
-      style="
-        --card-color:${card.color};
-        --rarity-color:${glow};
-        --rarity-glow:${glow}88
-      "
-    >
-      <div class="card-shine"></div>
-      <div class="card-inner">
-        <div class="card-rating">${card.overall}</div>
-        <div class="card-position">${card.position}</div>
-        <div class="card-player-art">
-          <div class="player-silhouette"></div>
-        </div>
-        <div class="card-player-name">${card.name}</div>
-        <div class="card-college">${card.team.toUpperCase()}</div>
-        <div class="card-rarity">${card.rarity.toUpperCase()}</div>
-      </div>
-    </div>
-  `;
+  }, 1200);
 }
 
 function showNextCard() {
-  if(revealIndex>=pendingCards.length) {
+  const content = document.getElementById("openingContent");
+  if (!content) return;
+
+  if (revealIndex >= pendingCards.length) {
     finishPack();
     return;
   }
 
-  const card=pendingCards[revealIndex];
-  const content=$("openingContent");
+  const card = pendingCards[revealIndex];
+  const isSpecial = card.rarity !== "Base" || card.autograph;
 
-  const duplicate=game.collection.some(
-    c=>c.cardId===card.cardId
-  );
-
-  const best=game.collection.length===0 ||
-    card.overall>Math.max(
-      ...game.collection.map(c=>c.overall)
-    );
-
-  content.innerHTML=`
-    <div class="opening-title">
-      ${card.rarity.toUpperCase()} PLAYER
+  content.innerHTML = `
+    <div class="reveal-heading">
+      <p>CARD ${revealIndex + 1} OF ${pendingCards.length}</p>
+      <h2>${card.autograph ? "AUTOGRAPH INSERT!" : card.rarity + " PLAYER!"}</h2>
     </div>
 
-    <h2>${card.rarity==="Legendary"?"INCREDIBLE PULL!":
-      card.rarity==="Elite"?"ELITE PLAYER!":"PLAYER REVEALED"}
-    </h2>
-
-    <div class="reveal-card">
+    <div class="revealed-card ${isSpecial ? "special-reveal" : ""}">
       ${createCardHTML(card)}
     </div>
 
-    <h2>${card.name}</h2>
-    <p>${card.team} · ${card.position} · ${card.overall} OVR</p>
-
-    <p style="color:${rarityColors[card.rarity]}">
-      ${card.rarity.toUpperCase()}
-    </p>
-
-    ${duplicate?'<p>YOU ALREADY OWN THIS VERSION</p>':""}
-    ${best?'<p>NEW COLLECTION BEST!</p>':""}
-
-    <div class="reveal-actions">
-      <button class="primary-action" onclick="nextCard()">
-        ${revealIndex===pendingCards.length-1?"FINISH PACK":"NEXT CARD"}
-      </button>
-    </div>
-
-    <p style="color:#888;font-size:10px">
-      CARD ${revealIndex+1} OF ${pendingCards.length}
-    </p>
+    <button class="reveal-button" onclick="nextCard()">
+      ${revealIndex === pendingCards.length - 1 ? "FINISH PACK" : "NEXT CARD"}
+    </button>
   `;
 
-  if(card.rarity==="Legendary") {
-    $("openingOverlay").classList.add("legendary-screen");
-  } else {
-    $("openingOverlay").classList.remove("legendary-screen");
-  }
+  if (isSpecial) launchConfetti();
 }
 
 function nextCard() {
-  const card=pendingCards[revealIndex];
+  const card = pendingCards[revealIndex];
+
+  if (!card) return;
 
   game.collection.push(card);
 
-  // Automatically add a better pull if it improves
-  // the current roster size and has a higher overall.
-  if(game.roster.length<11) {
-    game.roster.push(card.cardId);
-  } else {
-    const rosterCards=game.roster.map(id=>
-      game.collection.find(c=>c.cardId===id)
-    ).filter(Boolean);
-
-    const weakest=rosterCards.reduce((a,b)=>
-      a.overall<b.overall?a:b
-    );
-
-    if(card.overall>weakest.overall) {
-      game.roster=game.roster.filter(
-        id=>id!==weakest.cardId
-      );
-      game.roster.push(card.cardId);
-    }
+  // Automatically add cards to the roster until 11 slots are filled.
+  if (game.roster.length < 11) {
+    game.roster.push(card);
   }
 
-  saveGame();
-
   revealIndex++;
+
+  saveGame();
+  updateHeader();
+
   showNextCard();
 }
 
 function finishPack() {
-  $("openingContent").innerHTML=`
-    <div class="opening-title">PACK COMPLETE</div>
-    <h1>COLLECTION UPDATED</h1>
-    <p>You revealed ${pendingCards.length} players.</p>
-    <div class="reveal-actions">
-      <button class="primary-action" onclick="closeOpening()">
+  const content = document.getElementById("openingContent");
+  if (!content) return;
+
+  content.innerHTML = `
+    <div class="pack-complete">
+      <div class="complete-symbol">CD</div>
+      <h2>PACK COMPLETE</h2>
+      <p>${pendingCards.length} NEW CARDS ADDED TO YOUR BINDER</p>
+      <button class="reveal-button" onclick="closeOpening()">
         CONTINUE
       </button>
     </div>
   `;
 
-  saveGame();
-  updateHeader();
+  launchConfetti();
 }
 
 function closeOpening() {
-  $("openingOverlay").classList.add("hidden");
-  $("openingOverlay").classList.remove("legendary-screen");
+  const overlay = document.getElementById("openingOverlay");
 
-  game.collection=game.collection.filter(Boolean);
+  if (overlay) overlay.style.display = "none";
+
+  pendingCards = [];
+  currentPack = null;
+
   saveGame();
   updateHeader();
+  renderPacks();
+  renderBinder();
+  renderRoster();
+  showHome();
 }
 
+
+// =========================================
+// CONFETTI
+// =========================================
+
+function launchConfetti() {
+  const overlay = document.getElementById("openingOverlay");
+  if (!overlay) return;
+
+  const colors = ["#ffd45c", "#ffffff", "#a875e8", "#42a5f5"];
+
+  for (let i = 0; i < 55; i++) {
+    const piece = document.createElement("div");
+
+    piece.className = "confetti-piece";
+    piece.style.position = "absolute";
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.top = "-15px";
+    piece.style.width = "8px";
+    piece.style.height = "12px";
+    piece.style.background = colors[
+      Math.floor(Math.random() * colors.length)
+    ];
+    piece.style.zIndex = "9999";
+    piece.style.pointerEvents = "none";
+    piece.style.animation = `confettiFall ${1.5 + Math.random() * 2}s linear forwards`;
+
+    overlay.appendChild(piece);
+
+    setTimeout(() => piece.remove(), 4000);
+  }
+}
+
+
+// =========================================
+// STICKMAN PLAYER ART
+// =========================================
+
+function getPlayerPose(position) {
+  const poses = {
+    QB: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L50 62 M50 36 L25 20 M50 36 L75 12 M50 62 L30 91 M50 62 L72 88"/>
+      <path d="M69 8 L82 13 L76 22 L65 17 Z" fill="#8b572a"/>
+    `,
+    WR: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L50 62 M50 35 L25 10 M50 35 L75 9 M50 62 L25 91 M50 62 L75 91"/>
+      <path d="M72 3 L84 7 L78 17 L67 12 Z" fill="#8b572a"/>
+    `,
+    RB: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L48 60 M48 35 L24 49 M48 35 L75 23 M48 60 L20 82 M48 60 L78 85"/>
+      <path d="M68 18 L82 21 L75 32 L64 27 Z" fill="#8b572a"/>
+    `,
+    LB: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L50 62 M50 36 L22 25 M50 36 L78 25 M50 62 L27 90 M50 62 L73 90"/>
+    `,
+    DL: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L50 61 M50 36 L22 48 M50 36 L80 46 M50 61 L25 88 M50 61 L78 83"/>
+    `,
+    CB: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L50 62 M50 36 L23 18 M50 36 L78 20 M50 62 L24 91 M50 62 L77 90"/>
+    `,
+    DB: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L50 62 M50 36 L25 22 M50 36 L76 22 M50 62 L26 90 M50 62 L74 90"/>
+    `,
+    S: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L50 62 M50 36 L22 20 M50 36 L78 20 M50 62 L25 91 M50 62 L75 91"/>
+    `,
+    K: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L50 62 M50 36 L25 30 M50 36 L75 30 M50 62 L28 91 M50 62 L73 91"/>
+    `,
+    P: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L50 62 M50 36 L24 30 M50 36 L77 14 M50 62 L28 91 M50 62 L73 91"/>
+    `,
+    OL: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L50 62 M50 36 L19 40 M50 36 L81 40 M50 62 L25 91 M50 62 L75 91"/>
+    `,
+    TE: `
+      <circle cx="50" cy="17" r="9"/>
+      <path d="M50 26 L50 62 M50 36 L23 15 M50 36 L78 18 M50 62 L25 91 M50 62 L75 91"/>
+    `
+  };
+
+  return poses[position] || poses.WR;
+}
+
+function createPlayerArt(card) {
+  const pose = getPlayerPose(card.position);
+
+  return `
+    <svg class="stickman-art" viewBox="0 0 100 105" role="img" aria-label="${card.position} football player">
+      <g fill="none" stroke="${card.color}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+        ${pose}
+      </g>
+      <path d="M37 29 L63 29 L63 49 L37 49 Z" fill="${card.color}" stroke="${card.secondary}" stroke-width="2"/>
+      <path d="M35 49 L65 49 L61 60 L39 60 Z" fill="${card.secondary}" opacity=".9"/>
+      <path d="M38 28 L62 28" stroke="${card.secondary}" stroke-width="2"/>
+    </svg>
+  `;
+}
+
+
+// =========================================
+// CARD DESIGN
+// =========================================
+
+function createCardHTML(card) {
+  const glow = RARITY_COLORS[card.rarity] || RARITY_COLORS.Base;
+
+  return `
+    <div class="player-card rarity-${card.rarity.toLowerCase()} ${card.autograph ? "autograph-card" : ""}"
+      style="
+        --card-color:${card.color};
+        --team-secondary:${card.secondary || "#ffffff"};
+        --rarity-color:${glow};
+        --rarity-glow:${glow}88;
+      ">
+
+      <div class="card-shine"></div>
+      <div class="card-holo"></div>
+
+      <div class="card-inner">
+        <div class="card-rating">${card.overall}</div>
+        <div class="card-position">${card.position}</div>
+
+        <div class="card-player-art">
+          ${createPlayerArt(card)}
+        </div>
+
+        <div class="card-player-name">${card.name}</div>
+        <div class="card-college">${card.team.toUpperCase()}</div>
+
+        <div class="card-rarity">
+          ${card.rarity.toUpperCase()}
+        </div>
+
+        ${card.autograph ? `
+          <div class="autograph-box">
+            <span class="autograph-scribble">〰〰〰〰</span>
+            <span class="autograph-label">FACSIMILE AUTOGRAPH</span>
+          </div>
+        ` : ""}
+      </div>
+    </div>
+  `;
+}
+
+
+// =========================================
+// BINDER
+// =========================================
+
 function renderBinder() {
-  const filter=$("binderFilter").value;
-  const cards=game.collection.filter(
-    c=>filter==="all"||c.rarity===filter
-  );
+  const grid = document.getElementById("binderGrid");
+  if (!grid) return;
 
-  $("collectionCount").textContent=game.collection.length;
-  $("binderGrid").innerHTML="";
+  const count = document.getElementById("collectionCount");
+  if (count) count.textContent = game.collection.length;
 
-  if(!cards.length) {
-    $("binderGrid").innerHTML=
-      '<div class="empty-state">No cards in this section yet.</div>';
+  const filter = document.getElementById("binderFilter");
+  const filterValue = filter ? filter.value : "All";
+
+  let cards = [...game.collection];
+
+  if (filterValue !== "All") {
+    cards = cards.filter(card => card.rarity === filterValue);
+  }
+
+  grid.innerHTML = "";
+
+  if (!cards.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <h2>NO CARDS FOUND</h2>
+        <p>Open packs to build your collection.</p>
+      </div>
+    `;
     return;
   }
 
-  cards.forEach(card=>{
-    const holder=document.createElement("div");
-    holder.innerHTML=createCardHTML(card);
-    holder.firstElementChild.onclick=()=>{
-      alert(
-        card.name+"\n"+
-        card.team+"\n"+
-        card.position+"\n"+
-        card.overall+" OVR\n"+
-        card.rarity
-      );
-    };
+  cards.forEach(card => {
+    const isInRoster = game.roster.some(item => item.id === card.id);
+    const saleValue = getSaleValue(card);
 
-    $("binderGrid").appendChild(holder);
+    const wrapper = document.createElement("div");
+    wrapper.className = "binder-card";
+
+    wrapper.innerHTML = `
+      ${createCardHTML(card)}
+
+      <div class="binder-card-info">
+        <p>${card.rarity} ${card.autograph ? "AUTOGRAPH" : "CARD"}</p>
+        <strong>${saleValue} TOKENS</strong>
+
+        <button
+          class="binder-action"
+          onclick="addToRoster('${card.id}')"
+          ${isInRoster ? "disabled" : ""}
+        >
+          ${isInRoster ? "IN ROSTER" : "ADD TO ROSTER"}
+        </button>
+
+        <button
+          class="sell-button"
+          onclick="sellCard('${card.id}')"
+          ${isInRoster ? "disabled" : ""}
+        >
+          ${isInRoster ? "REMOVE FROM ROSTER TO SELL" : "SELL FOR " + saleValue}
+        </button>
+      </div>
+    `;
+
+    grid.appendChild(wrapper);
   });
 }
+
+function getSaleValue(card) {
+  const baseValues = {
+    Base: 10,
+    Rare: 40,
+    Elite: 90,
+    Legendary: 200
+  };
+
+  const base = baseValues[card.rarity] || 10;
+
+  // Overall rating increases the sale price.
+  const ratingBonus = Math.max(
+    0,
+    Math.floor((card.overall - 70) * 1.5)
+  );
+
+  const autographBonus = card.autograph ? 1.5 : 1;
+
+  return Math.round((base + ratingBonus) * autographBonus);
+}
+
+function sellCard(id) {
+  const index = game.collection.findIndex(card => card.id === id);
+
+  if (index === -1) return;
+
+  const card = game.collection[index];
+
+  const isInRoster = game.roster.some(item => item.id === id);
+
+  if (isInRoster) {
+    alert("Remove this card from your roster before selling it.");
+    return;
+  }
+
+  const value = getSaleValue(card);
+
+  const confirmed = confirm(
+    `SELL ${card.name}?\n\n` +
+    `${card.rarity} ${card.position}\n` +
+    `Overall: ${card.overall}\n\n` +
+    `You will receive ${value} tokens.`
+  );
+
+  if (!confirmed) return;
+
+  game.collection.splice(index, 1);
+  game.tokens += value;
+
+  saveGame();
+  updateHeader();
+  renderBinder();
+  showHome();
+}
+
+function addToRoster(id) {
+  const card = game.collection.find(item => item.id === id);
+
+  if (!card) return;
+
+  if (game.roster.some(item => item.id === id)) {
+    alert("This card is already in your roster.");
+    return;
+  }
+
+  if (game.roster.length >= 11) {
+    alert("Your roster is full! Remove a player first.");
+    return;
+  }
+
+  game.roster.push(card);
+
+  saveGame();
+  renderBinder();
+  renderRoster();
+  showHome();
+}
+
+
+// =========================================
+// ROSTER
+// =========================================
 
 function renderRoster() {
-  $("rosterContent").innerHTML=`
-    <div class="binder-toolbar">
-      <div>
-        <strong>${getTeamOverall()}</strong>
-        <span> TEAM OVERALL</span>
-      </div>
-      <div>${game.roster.length} PLAYERS</div>
+  const container = document.getElementById("rosterContent");
+  if (!container) return;
+
+  container.innerHTML = `
+    <div class="roster-header">
+      <h2>${game.college} ROSTER</h2>
+      <p>${game.roster.length}/11 PLAYER SLOTS</p>
+      <h3>TEAM OVERALL: ${getTeamOverall()}</h3>
     </div>
-    <div class="binder-grid" id="rosterGrid"></div>
-    <p style="color:#888;font-size:11px">
-      Select a card in your binder to manage your collection.
-      Roster editing will be expanded in the next update.
-    </p>
+
+    <div class="roster-grid" id="rosterGrid"></div>
   `;
 
-  game.roster.forEach(id=>{
-    const card=game.collection.find(c=>c.cardId===id);
-    if(!card) return;
+  const grid = document.getElementById("rosterGrid");
 
-    const holder=document.createElement("div");
-    holder.innerHTML=createCardHTML(card);
-    $("rosterGrid").appendChild(holder);
+  if (!game.roster.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <h2>YOUR ROSTER IS EMPTY</h2>
+        <p>Open packs or add cards from your binder.</p>
+      </div>
+    `;
+    return;
+  }
+
+  game.roster.forEach(card => {
+    const wrapper = document.createElement("div");
+    wrapper.className = "roster-player";
+
+    wrapper.innerHTML = `
+      ${createCardHTML(card)}
+      <div class="roster-player-info">
+        <strong>${card.name}</strong>
+        <p>${card.position} • ${card.overall} OVR</p>
+        <button class="remove-roster-button"
+          onclick="removeFromRoster('${card.id}')">
+          REMOVE
+        </button>
+      </div>
+    `;
+
+    grid.appendChild(wrapper);
   });
 }
 
-document.querySelectorAll(".nav-tab").forEach(tab=>{
-  tab.addEventListener("click",()=>{
-    showPage(tab.dataset.page);
-  });
-});
+function removeFromRoster(id) {
+  game.roster = game.roster.filter(card => card.id !== id);
 
-$("startButton").addEventListener("click",startGame);
-$("binderFilter").addEventListener("change",renderBinder);
-
-renderTeams();
-
-if(game && game.college) {
+  saveGame();
+  renderRoster();
+  renderBinder();
   showHome();
-} else {
-  $("setupScreen").classList.remove("hidden");
 }
+
+
+// =========================================
+// RANKINGS
+// =========================================
+
+function renderRankings() {
+  const page = document.getElementById("rankingsPage");
+  if (!page) return;
+
+  const teams = TEAMS.map(team => ({
+    ...team,
+    overall: team.name === game.college ? getTeamOverall() : 0
+  }));
+
+  page.innerHTML = `
+    <h2>SEC DYNASTY RANKINGS</h2>
+    <p>Build your roster to improve your team's overall rating.</p>
+
+    <div class="ranking-list">
+      ${teams.map((team, index) => `
+        <div class="ranking-row">
+          <span>${index + 1}</span>
+          <strong>${team.name}</strong>
+          <span>${team.name === game.college ? team.overall : "—"}</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+
+// =========================================
+// DYNASTY / SEASON
+// =========================================
+
+function renderSeason() {
+  const page = document.getElementById("seasonPage");
+  if (!page) return;
+
+  page.innerHTML = `
+    <div class="season-panel">
+      <p class="eyebrow">COLLEGE DYNASTY</p>
+      <h2>SEASON ${game.season}</h2>
+
+      <div class="season-record">
+        <div>
+          <strong>${game.wins}</strong>
+          <span>WINS</span>
+        </div>
+        <div>
+          <strong>${game.losses}</strong>
+          <span>LOSSES</span>
+        </div>
+      </div>
+
+      <p>Team: ${game.college}</p>
+      <p>Team Overall: ${getTeamOverall()}</p>
+
+      <p class="coming-soon">
+        SEASON MATCHES AND PLAYOFFS ARE COMING IN A FUTURE UPDATE.
+      </p>
+    </div>
+  `;
+}
+
+
+// =========================================
+// INITIALIZATION
+// =========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderTeams();
+
+  const startButton = document.getElementById("startButton");
+
+  if (startButton) {
+    startButton.disabled = true;
+    startButton.addEventListener("click", startGame);
+  }
+
+  const filter = document.getElementById("binderFilter");
+
+  if (filter) {
+    filter.addEventListener("change", renderBinder);
+  }
+
+  // Navigation
+  document.querySelectorAll(".nav-tab").forEach(button => {
+    button.addEventListener("click", () => {
+      showPage(button.dataset.page);
+    });
+  });
+
+  const savedGame = loadGame();
+
+  if (savedGame) {
+    game = savedGame;
+
+    const setup = document.getElementById("setupScreen");
+    const screen = document.getElementById("gameScreen");
+
+    if (setup) setup.style.display = "none";
+    if (screen) screen.style.display = "block";
+
+    updateHeader();
+    showHome();
+    showPage("home");
+  } else {
+    showSetup();
+  }
+});
