@@ -1150,3 +1150,682 @@ document.addEventListener("DOMContentLoaded",()=>{
     `);
   }
 });
+
+// ========================================
+// PLAYABLE FOOTBALL GAME
+// ========================================
+
+let liveMatch = null;
+let fieldAnimation = null;
+
+const fieldState = {
+  qb:{x:170,y:250},
+  receivers:[
+    {x:390,y:100},
+    {x:430,y:250},
+    {x:390,y:400}
+  ],
+  defenders:[
+    {x:510,y:150},
+    {x:560,y:270},
+    {x:510,y:370}
+  ],
+  ballSnapped:false,
+  yards:0,
+  down:1,
+  toGo:10,
+  lineOfScrimmage:170,
+  userScore:0,
+  opponentScore:0,
+  plays:0,
+  finished:false
+};
+
+function simulateWeek() {
+  if (game.seasonComplete) return;
+
+  const match=game.schedule.find(g=>!g.played);
+  if (!match) {
+    finishRegularSeason();
+    return;
+  }
+
+  startPlayableGame(match);
+}
+
+function startPlayableGame(match) {
+  liveMatch=match;
+
+  Object.assign(fieldState,{
+    qb:{x:170,y:250},
+    ballSnapped:false,
+    yards:0,
+    down:1,
+    toGo:10,
+    lineOfScrimmage:170,
+    userScore:0,
+    opponentScore:0,
+    plays:0,
+    finished:false
+  });
+
+  fieldState.receivers=[
+    {x:390,y:100},
+    {x:430,y:250},
+    {x:390,y:400}
+  ];
+
+  fieldState.defenders=[
+    {x:510,y:150},
+    {x:560,y:270},
+    {x:510,y:370}
+  ];
+
+  document.getElementById("matchTitle").textContent=
+    game.college+" VS "+match.opponent;
+
+  document.getElementById("matchMessage").textContent=
+    "Press SNAP to start the play. Move with WASD or the arrow buttons.";
+
+  showPage("match");
+  drawFootballField();
+  updateMatchHUD();
+}
+
+function drawFootballField() {
+  const canvas=document.getElementById("footballField");
+  if (!canvas) return;
+
+  const ctx=canvas.getContext("2d");
+  const w=canvas.width;
+  const h=canvas.height;
+
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle="#176b36";
+  ctx.fillRect(0,0,w,h);
+
+  // Yard lines
+  for (let x=0;x<=w;x+=90) {
+    ctx.strokeStyle="rgba(255,255,255,.65)";
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,h);
+    ctx.stroke();
+
+    ctx.fillStyle="white";
+    ctx.font="17px Arial";
+    ctx.fillText(String(Math.round(x/9)),x+5,25);
+  }
+
+  // Sidelines
+  ctx.strokeStyle="white";
+  ctx.lineWidth=5;
+  ctx.strokeRect(5,5,w-10,h-10);
+
+  // End zones
+  ctx.fillStyle="rgba(20,20,20,.45)";
+  ctx.fillRect(5,5,65,h-10);
+  ctx.fillRect(w-70,5,65,h-10);
+
+  ctx.fillStyle="white";
+  ctx.font="bold 15px Arial";
+  ctx.save();
+  ctx.translate(38,250);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText("YOUR END ZONE",-60,0);
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(w-38,250);
+  ctx.rotate(Math.PI/2);
+  ctx.fillText("END ZONE",-40,0);
+  ctx.restore();
+
+  // Line of scrimmage
+  ctx.strokeStyle="#4bbcff";
+  ctx.setLineDash([9,7]);
+  ctx.beginPath();
+  ctx.moveTo(fieldState.lineOfScrimmage,35);
+  ctx.lineTo(fieldState.lineOfScrimmage,h-35);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // First down marker
+  ctx.strokeStyle="#f4d35e";
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.moveTo(Math.min(850,fieldState.lineOfScrimmage+
+    fieldState.toGo*9),35);
+  ctx.lineTo(Math.min(850,fieldState.lineOfScrimmage+
+    fieldState.toGo*9),h-35);
+  ctx.stroke();
+
+  // Receivers
+  fieldState.receivers.forEach((p,i)=>{
+    drawFootballPlayer(ctx,p.x,p.y,"#f4d35e","WR"+(i+1));
+  });
+
+  // Defenders
+  fieldState.defenders.forEach((p,i)=>{
+    drawFootballPlayer(ctx,p.x,p.y,"#e84a4a","D"+(i+1));
+  });
+
+  // Quarterback
+  drawFootballPlayer(ctx,fieldState.qb.x,fieldState.qb.y,
+    "#f5f5f5","QB");
+
+  if (fieldState.ballSnapped) {
+    ctx.fillStyle="#9b612e";
+    ctx.beginPath();
+    ctx.ellipse(fieldState.qb.x+14,fieldState.qb.y-14,10,5,-.4,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function drawFootballPlayer(ctx,x,y,color,label) {
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.arc(x,y,13,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle="#111";
+  ctx.lineWidth=3;
+  ctx.stroke();
+
+  ctx.fillStyle="white";
+  ctx.font="bold 12px Arial";
+  ctx.textAlign="center";
+  ctx.fillText(label,x,y-21);
+}
+
+function updateMatchHUD() {
+  document.getElementById("matchScore").textContent=
+    fieldState.userScore+" - "+fieldState.opponentScore;
+
+  document.getElementById("matchSituation").textContent=
+    fieldState.down+" & "+fieldState.toGo+" · YOUR BALL";
+}
+
+function moveQB(dx,dy) {
+  if (!liveMatch || fieldState.finished) return;
+
+  if (!fieldState.ballSnapped) {
+    document.getElementById("matchMessage").textContent=
+      "Snap the ball before moving!";
+    return;
+  }
+
+  fieldState.qb.x=Math.max(80,Math.min(850,fieldState.qb.x+dx*18));
+  fieldState.qb.y=Math.max(55,Math.min(445,fieldState.qb.y+dy*18));
+
+  // Defenders slowly close in
+  fieldState.defenders.forEach(d=>{
+    const angle=Math.atan2(fieldState.qb.y-d.y,fieldState.qb.x-d.x);
+    d.x+=Math.cos(angle)*3;
+    d.y+=Math.sin(angle)*3;
+  });
+
+  drawFootballField();
+}
+
+function snapBall() {
+  if (!liveMatch || fieldState.finished) return;
+
+  if (fieldState.ballSnapped) {
+    document.getElementById("matchMessage").textContent=
+      "The ball is already snapped!";
+    return;
+  }
+
+  fieldState.ballSnapped=true;
+  document.getElementById("matchMessage").textContent=
+    "Ball snapped! Move forward, run, or throw.";
+  drawFootballField();
+}
+
+function getClosestDefender(x,y) {
+  return Math.min(...fieldState.defenders.map(d=>
+    Math.hypot(d.x-x,d.y-y)
+  ));
+}
+
+function completePlay(yards,description) {
+  if (!liveMatch || fieldState.finished) return;
+
+  fieldState.plays++;
+  fieldState.yards+=yards;
+  fieldState.lineOfScrimmage+=yards;
+
+  if (fieldState.lineOfScrimmage>=830) {
+    fieldState.userScore+=7;
+    document.getElementById("matchMessage").textContent=
+      "TOUCHDOWN! You scored 7 points!";
+    resetDrive();
+    updateMatchHUD();
+    drawFootballField();
+    return;
+  }
+
+  if (fieldState.yards>=fieldState.toGo) {
+    fieldState.down=1;
+    fieldState.toGo=10;
+    fieldState.yards=0;
+    document.getElementById("matchMessage").textContent=
+      "FIRST DOWN! "+description;
+  } else {
+    fieldState.down++;
+    fieldState.toGo=Math.max(1,fieldState.toGo-yards);
+    document.getElementById("matchMessage").textContent=
+      description+" Gained "+yards+" yards.";
+  }
+
+  if (fieldState.down>4) {
+    fieldState.opponentScore+=Math.random()<0.35?7:3;
+    document.getElementById("matchMessage").textContent=
+      "TURNOVER ON DOWNS! The opponent scores.";
+    resetDrive();
+  }
+
+  updateMatchHUD();
+  drawFootballField();
+
+  if (fieldState.plays>=12) {
+    document.getElementById("matchMessage").textContent+=
+      " Your drive is over. Finish the game when ready.";
+  }
+}
+
+function resetDrive() {
+  fieldState.down=1;
+  fieldState.toGo=10;
+  fieldState.yards=0;
+  fieldState.lineOfScrimmage=170;
+  fieldState.qb={x:170,y:250};
+  fieldState.ballSnapped=false;
+  fieldState.defenders=[
+    {x:510,y:150},{x:560,y:270},{x:510,y:370}
+  ];
+}
+
+function runPlay() {
+  if (!fieldState.ballSnapped || fieldState.finished) {
+    document.getElementById("matchMessage").textContent=
+      "Snap the ball first!";
+    return;
+  }
+
+  const distance=getClosestDefender(fieldState.qb.x,fieldState.qb.y);
+  const yards=Math.max(-3,Math.round(
+    2+Math.random()*7+(distance>100?3:0)
+  ));
+
+  completePlay(yards,"RUN PLAY!");
+  fieldState.ballSnapped=false;
+}
+
+function throwPass() {
+  if (!fieldState.ballSnapped || fieldState.finished) {
+    document.getElementById("matchMessage").textContent=
+      "Snap the ball first!";
+    return;
+  }
+
+  const receiver=fieldState.receivers.reduce((best,p)=>
+    Math.hypot(p.x-fieldState.qb.x,p.y-fieldState.qb.y)<
+    Math.hypot(best.x-fieldState.qb.x,best.y-fieldState.qb.y)
+      ?p:best
+  );
+
+  const defenderDistance=getClosestDefender(receiver.x,receiver.y);
+  const completionChance=Math.min(.9,Math.max(.2,
+    .55+defenderDistance/300
+  ));
+
+  if (Math.random()<completionChance) {
+    const yards=Math.max(2,Math.round(
+      Math.hypot(receiver.x-fieldState.qb.x,
+      receiver.y-fieldState.qb.y)/20
+    ));
+    completePlay(yards,"PASS COMPLETE!");
+  } else {
+    completePlay(0,"INCOMPLETE PASS!");
+  }
+
+  fieldState.ballSnapped=false;
+}
+
+function finishPlayableGame() {
+  if (!liveMatch || fieldState.finished) return;
+
+  fieldState.finished=true;
+
+  const userScore=fieldState.userScore+
+    Math.floor(Math.random()*14);
+  const opponentScore=fieldState.opponentScore+
+    Math.floor(Math.random()*21);
+
+  const finalUserScore=userScore===opponentScore?
+    userScore+3:userScore;
+
+  const won=finalUserScore>opponentScore;
+
+  liveMatch.played=true;
+  liveMatch.result={
+    userScore:finalUserScore,
+    opponentScore,
+    won
+  };
+
+  if (won) game.wins++;
+  else game.losses++;
+
+  const standing=game.standings[game.college];
+  if (standing) {
+    if (won) standing.wins++;
+    else standing.losses++;
+    standing.pointsFor+=finalUserScore;
+    standing.pointsAgainst+=opponentScore;
+  }
+
+  saveGame();
+  updateHeader();
+
+  document.getElementById("matchMessage").textContent=
+    "FINAL: "+game.college+" "+finalUserScore+
+    " - "+opponentScore+" "+liveMatch.opponent+
+    (won?" · YOU WON!":" · LOSS");
+
+  liveMatch=null;
+
+  if (game.schedule.every(g=>g.played)) {
+    finishRegularSeason();
+  }
+
+  document.getElementById("finishMatchButton").textContent="BACK TO DYNASTY";
+  document.getElementById("finishMatchButton").onclick=()=>{
+    document.getElementById("finishMatchButton").textContent="END GAME";
+    document.getElementById("finishMatchButton").onclick=finishPlayableGame;
+    showPage("season");
+  };
+  renderSeason();
+}
+
+// Keyboard controls
+document.addEventListener("keydown",event=>{
+  if (!liveMatch || fieldState.finished) return;
+
+  const key=event.key.toLowerCase();
+  if (["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key)) {
+    event.preventDefault();
+  }
+
+  if (key==="w" || key==="arrowup") moveQB(0,-1);
+  if (key==="s" || key==="arrowdown") moveQB(0,1);
+  if (key==="a" || key==="arrowleft") moveQB(-1,0);
+  if (key==="d" || key==="arrowright") moveQB(1,0);
+  if (key===" ") snapBall();
+});
+
+// ========================================
+// REAL 12-TEAM PLAYOFF BRACKET
+// ========================================
+
+function startPostseason() {
+  if (!game.seasonComplete) {
+    alert("Finish your regular season first.");
+    return;
+  }
+
+  if (game.postseason) return;
+
+  const ranked=getRankedTeams();
+  const seeds=ranked.slice(0,12).map((team,index)=>({
+    team:team.name,
+    seed:index+1
+  }));
+
+  const eligible=ranked.filter(t=>t.wins>=6);
+
+  game.postseason={
+    cfp:seeds,
+    userInCFP:seeds.some(t=>t.team===game.college),
+    champion:null,
+    rounds:[
+      [
+        {a:seeds[4],b:seeds[11],winner:null,score:null},
+        {a:seeds[5],b:seeds[10],winner:null,score:null},
+        {a:seeds[6],b:seeds[9],winner:null,score:null},
+        {a:seeds[7],b:seeds[8],winner:null,score:null}
+      ],
+      [],
+      [],
+      []
+    ],
+    currentRound:0,
+    bowls:eligible.filter(t=>
+      !seeds.some(s=>s.team===t.name)
+    ).map((t,i)=>({
+      team:t.name,
+      bowl:BOWL_GAMES[i%BOWL_GAMES.length],
+      played:false,
+      won:null
+    }))
+  };
+
+  const userBowl=game.postseason.bowls.find(b=>
+    b.team===game.college
+  );
+  game.postseason.userBowl=userBowl||null;
+
+  saveGame();
+  renderSeason();
+}
+
+function makeBracketGame(a,b) {
+  return {a,b,winner:null,score:null};
+}
+
+function playCFPRound() {
+  const post=game.postseason;
+  if (!post || post.champion) return;
+
+  const round=post.currentRound;
+
+  if (round===0) {
+    post.rounds[0].forEach(match=>{
+      if (match.winner) return;
+      const scoreA=simulateScore(match.a.seed===1?90:75);
+      const scoreB=simulateScore(match.b.seed===1?90:75);
+      match.score=[scoreA,scoreB];
+      match.winner=scoreA>=scoreB?match.a:match.b;
+    });
+
+    const winners=post.rounds[0].map(m=>m.winner);
+    const seeds=post.cfp;
+
+    post.rounds[1]=[
+      makeBracketGame(seeds[0],winners[3]),
+      makeBracketGame(seeds[3],winners[0]),
+      makeBracketGame(seeds[2],winners[1]),
+      makeBracketGame(seeds[1],winners[2])
+    ];
+  } else if (round===1) {
+    post.rounds[1].forEach(match=>{
+      const scoreA=simulateScore(80+Math.random()*15);
+      const scoreB=simulateScore(80+Math.random()*15);
+      match.score=[scoreA,scoreB];
+      match.winner=scoreA>=scoreB?match.a:match.b;
+    });
+
+    const winners=post.rounds[1].map(m=>m.winner);
+    post.rounds[2]=[
+      makeBracketGame(winners[0],winners[1]),
+      makeBracketGame(winners[2],winners[3])
+    ];
+  } else if (round===2) {
+    post.rounds[2].forEach(match=>{
+      const scoreA=simulateScore(85);
+      const scoreB=simulateScore(85);
+      match.score=[scoreA,scoreB];
+      match.winner=scoreA>=scoreB?match.a:match.b;
+    });
+
+    post.rounds[3]=[
+      makeBracketGame(post.rounds[2][0].winner,
+        post.rounds[2][1].winner)
+    ];
+  } else if (round===3) {
+    const final=post.rounds[3][0];
+    const scoreA=simulateScore(90);
+    const scoreB=simulateScore(90);
+    final.score=[scoreA,scoreB];
+    final.winner=scoreA>=scoreB?final.a:final.b;
+    post.champion=final.winner.team;
+
+    awardTrophy("National Championship",
+      post.champion+" won the national championship.");
+
+    if (post.champion===game.college) {
+      awardTrophy("CFP National Champion",
+        "Season "+game.season);
+    }
+  }
+
+  post.currentRound++;
+  saveGame();
+  renderSeason();
+}
+
+function renderBracket(post) {
+  const names=[
+    "FIRST ROUND",
+    "QUARTERFINALS",
+    "SEMIFINALS",
+    "NATIONAL CHAMPIONSHIP"
+  ];
+
+  return `
+    <div class="bracket-wrap">
+      <h2>12-TEAM PLAYOFF BRACKET</h2>
+      <p class="bracket-note">
+        Seeds 1–4 receive first-round byes.
+      </p>
+      <div class="bracket-grid">
+        ${post.rounds.map((round,index)=>`
+          <div class="bracket-round">
+            <h3>${names[index]}</h3>
+            ${round.length?round.map(match=>`
+              <div class="bracket-match">
+                <div class="${match.winner?.team===match.a.team?"bracket-winner":""}">
+                  <b>${match.a.seed||""}</b>
+                  ${escapeHTML(match.a.team)}
+                  ${match.score?`<strong>${match.score[0]}</strong>`:""}
+                </div>
+                <div class="${match.winner?.team===match.b.team?"bracket-winner":""}">
+                  <b>${match.b.seed||""}</b>
+                  ${escapeHTML(match.b.team)}
+                  ${match.score?`<strong>${match.score[1]}</strong>`:""}
+                </div>
+              </div>
+            `).join(""):"<p>Matchups pending</p>"}
+          </div>
+        `).join("")}
+      </div>
+      ${post.champion?`
+        <div class="national-champion">
+          NATIONAL CHAMPION: ${escapeHTML(post.champion)}
+        </div>
+      `:""}
+      <button class="season-button"
+        onclick="playCFPRound()"
+        ${post.champion?"disabled":""}>
+        ${post.currentRound===0?"PLAY FIRST ROUND":
+          post.currentRound===1?"PLAY QUARTERFINALS":
+          post.currentRound===2?"PLAY SEMIFINALS":
+          post.currentRound===3?"PLAY NATIONAL CHAMPIONSHIP":
+          "PLAYOFF COMPLETE"}
+      </button>
+    </div>
+  `;
+}
+
+// Replace season display so the bracket is visible
+function renderSeason() {
+  const container=document.getElementById("seasonContent");
+  const next=game.schedule.find(g=>!g.played);
+
+  const scheduleHTML=game.schedule.map(g=>`
+    <div class="schedule-row">
+      <span>W${g.week}</span>
+      <span>${g.home?"vs":"@"} ${escapeHTML(g.opponent)}</span>
+      <strong>${g.played?
+        `${g.result.userScore}-${g.result.opponentScore}`:
+        "UPCOMING"}</strong>
+    </div>
+  `).join("");
+
+  let postseasonHTML="";
+
+  if (game.seasonComplete && !game.postseason) {
+    postseasonHTML=`
+      <div class="panel">
+        <h2>REGULAR SEASON COMPLETE</h2>
+        <p>Your record: ${game.wins}-${game.losses}</p>
+        <button class="season-button" onclick="startPostseason()">
+          CREATE PLAYOFF BRACKET
+        </button>
+      </div>
+    `;
+  }
+
+  if (game.postseason) {
+    const post=game.postseason;
+    const bowl=post.userBowl;
+
+    postseasonHTML=`
+      <div class="panel">
+        <h2>COLLEGE FOOTBALL PLAYOFF</h2>
+        <p>${post.userInCFP?
+          "YOUR TEAM QUALIFIED!":
+          "Your team did not qualify for the CFP."}</p>
+        ${renderBracket(post)}
+      </div>
+      <div class="panel">
+        <h2>BOWL SEASON</h2>
+        ${bowl?`
+          <p>${escapeHTML(bowl.bowl)}</p>
+          <p>${bowl.played?
+            (bowl.won?"BOWL WIN":"BOWL LOSS"):
+            "BOWL INVITATION"}</p>
+          <button class="season-button" onclick="playBowlGame()"
+            ${bowl.played?"disabled":""}>PLAY BOWL GAME</button>
+        `:"<p>Your team did not receive a bowl invitation.</p>"}
+      </div>
+    `;
+  }
+
+  container.innerHTML=`
+    <div class="panel">
+      <p class="eyebrow">SEASON ${game.season}</p>
+      <h2>${game.college.toUpperCase()}</h2>
+      <div class="stats-row">
+        <div class="stat-box"><span>WINS</span><strong>${game.wins}</strong></div>
+        <div class="stat-box"><span>LOSSES</span><strong>${game.losses}</strong></div>
+        <div class="stat-box"><span>TEAM OVR</span><strong>${getTeamOverall()}</strong></div>
+      </div>
+      ${next?`
+        <h3>NEXT GAME · WEEK ${next.week}</h3>
+        <p>${next.home?"HOME VS":"AWAY AT"} ${escapeHTML(next.opponent)}</p>
+        <button class="season-button" onclick="simulateWeek()">
+          PLAY NEXT GAME
+        </button>
+      `:"<p>Regular season complete.</p>"}
+    </div>
+    <div class="panel">
+      <h2>REGULAR SEASON SCHEDULE</h2>
+      ${scheduleHTML}
+    </div>
+    ${postseasonHTML}
+  `;
+}
