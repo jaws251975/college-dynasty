@@ -1,25 +1,19 @@
-
+l
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
-  <title>College Dynasty | Ultimate Team</title>
+  <title>College Dynasty</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <div class="stadium-background"></div>
-
   <header class="topbar">
     <a class="logo" href="#" onclick="showPage('home');return false">
       COLLEGE <span>DYNASTY</span>
     </a>
-    <div class="token-display">
-      <span class="coin-icon"></span>
-      <span id="tokens">0</span>
-    </div>
+    <div class="token-display">◆ <span id="tokens">0</span></div>
   </header>
 
   <nav class="navigation">
@@ -29,111 +23,70 @@
     <button class="nav-tab" data-page="roster">MY ROSTER</button>
     <button class="nav-tab" data-page="rankings">RANKINGS</button>
     <button class="nav-tab" data-page="season">DYNASTY</button>
+    <button class="nav-tab" data-page="trophies">TROPHY ROOM</button>
   </nav>
 
   <main>
     <section id="setupScreen" class="screen">
-      <div class="setup-hero">
-        <div class="eyebrow">BUILD YOUR LEGACY</div>
+      <div class="hero">
+        <p class="eyebrow">BUILD YOUR LEGACY</p>
         <h1>YOUR DYNASTY<br><span>STARTS HERE.</span></h1>
         <p>Choose your college football program.</p>
       </div>
-
-      <div class="section-heading">
-        <h2>SELECT YOUR COLLEGE</h2>
-        <span>16 SEC PROGRAMS</span>
-      </div>
-
+      <h2>SELECT YOUR COLLEGE</h2>
       <div id="teamGrid" class="team-grid"></div>
-
       <button id="startButton" class="gold-button" disabled>
         ESTABLISH MY DYNASTY
       </button>
     </section>
 
     <section id="gameScreen" class="screen hidden">
-
       <section id="homePage" class="page">
-        <div class="team-hero" id="teamHero">
-          <div class="hero-content">
-            <div class="eyebrow">YOUR FOOTBALL PROGRAM</div>
-            <h1 id="teamHeading">YOUR DYNASTY</h1>
-            <p id="teamSubtitle">The road to the championship.</p>
-          </div>
+        <div class="team-hero">
+          <p class="eyebrow">YOUR FOOTBALL PROGRAM</p>
+          <h1 id="teamHeading">YOUR DYNASTY</h1>
+          <p id="teamSubtitle">The road to a championship.</p>
         </div>
 
         <div class="stats-row">
-          <div class="stat-box">
-            <span>TEAM OVERALL</span>
-            <strong id="teamOvr">70</strong>
-          </div>
-          <div class="stat-box">
-            <span>RECORD</span>
-            <strong id="record">0-0</strong>
-          </div>
-          <div class="stat-box">
-            <span>NATIONAL RANK</span>
-            <strong id="rank">—</strong>
-          </div>
-        </div>
-
-        <div class="section-heading">
-          <h2>DYNASTY CENTRAL</h2>
-          <span>SEASON 01</span>
+          <div class="stat-box"><span>TEAM OVR</span><strong id="teamOvr">70</strong></div>
+          <div class="stat-box"><span>RECORD</span><strong id="record">0-0</strong></div>
+          <div class="stat-box"><span>RANK</span><strong id="rank">—</strong></div>
         </div>
 
         <div class="feature-grid">
-          <button class="feature-card store-feature" onclick="showPage('packs')">
-            <div class="feature-label">PLAYER ACQUISITION</div>
-            <h2>THE PACK STORE</h2>
+          <button class="feature-card" onclick="showPage('packs')">
+            <span>PLAYER ACQUISITION</span><h2>PACK STORE</h2>
             <p>Find your next superstar.</p>
-            <span class="feature-link">EXPLORE PACKS →</span>
           </button>
-
-          <button class="feature-card binder-feature" onclick="showPage('collection')">
-            <div class="feature-label">YOUR COLLECTION</div>
-            <h2>THE BINDER</h2>
-            <p>Every card. Every rarity. Your legacy.</p>
-            <span class="feature-link">VIEW COLLECTION →</span>
+          <button class="feature-card" onclick="showPage('collection')">
+            <span>YOUR COLLECTION</span><h2>THE BINDER</h2>
+            <p>Build your collection.</p>
           </button>
-
-          <button class="feature-card roster-feature" onclick="showPage('roster')">
-            <div class="feature-label">TEAM MANAGEMENT</div>
-            <h2>MY ROSTER</h2>
-            <p>Build your starting lineup.</p>
-            <span class="feature-link">MANAGE TEAM →</span>
+          <button class="feature-card" onclick="showPage('roster')">
+            <span>TEAM MANAGEMENT</span><h2>MY ROSTER</h2>
+            <p>Build your lineup.</p>
+          </button>
+          <button class="feature-card" onclick="showPage('season')">
+            <span>YOUR PROGRAM</span><h2>DYNASTY MODE</h2>
+            <p>Chase the championship.</p>
+          </button>
+          <button class="feature-card" onclick="showPage('trophies')">
+            <span>YOUR ACCOMPLISHMENTS</span><h2>TROPHY ROOM</h2>
+            <p>See your program's history.</p>
           </button>
         </div>
       </section>
 
       <section id="packsPage" class="page hidden">
-        <div class="page-heading">
-          <div class="eyebrow">PLAYER ACQUISITION</div>
-          <h1>PACK STORE</h1>
-          <p>Every pack holds a chance at greatness.</p>
-        </div>
-
-        <div class="pack-feature">
-          <div class="eyebrow">THE COLLECTION STARTS HERE</div>
-          <h2>FIND YOUR NEXT<br>99 OVERALL.</h2>
-          <p>Ten pack tiers. Hundreds of players. One dynasty.</p>
-        </div>
-
+        <div class="page-heading"><p class="eyebrow">PLAYER ACQUISITION</p><h1>PACK STORE</h1></div>
         <div id="packGrid" class="pack-grid"></div>
       </section>
 
       <section id="collectionPage" class="page hidden">
-        <div class="page-heading">
-          <div class="eyebrow">YOUR PERSONAL COLLECTION</div>
-          <h1>THE BINDER</h1>
-          <p>Every pull becomes part of your legacy.</p>
-        </div>
-
+        <div class="page-heading"><p class="eyebrow">YOUR COLLECTION</p><h1>THE BINDER</h1></div>
         <div class="binder-toolbar">
-          <div>
-            <strong id="collectionCount">0</strong>
-            <span> CARDS COLLECTED</span>
-          </div>
+          <strong id="collectionCount">0 CARDS</strong>
           <select id="binderFilter">
             <option value="all">ALL CARDS</option>
             <option value="Base">BASE</option>
@@ -142,39 +95,28 @@
             <option value="Legendary">LEGENDARY</option>
           </select>
         </div>
-
-        <div class="binder">
-          <div id="binderGrid" class="binder-grid"></div>
-        </div>
+        <div id="binderGrid" class="binder-grid"></div>
       </section>
 
       <section id="rosterPage" class="page hidden">
-        <div class="page-heading">
-          <div class="eyebrow">PROGRAM MANAGEMENT</div>
-          <h1>MY ROSTER</h1>
-          <p>Choose the players representing your college.</p>
-        </div>
+        <div class="page-heading"><p class="eyebrow">PROGRAM MANAGEMENT</p><h1>MY ROSTER</h1></div>
         <div id="rosterContent"></div>
       </section>
 
       <section id="rankingsPage" class="page hidden">
-        <div class="page-heading">
-          <div class="eyebrow">NATIONAL COMPETITION</div>
-          <h1>RANKINGS</h1>
-          <p>Your climb to the top starts here.</p>
-        </div>
-        <div class="empty-state">Rankings unlock with dynasty gameplay.</div>
+        <div class="page-heading"><p class="eyebrow">NATIONAL COMPETITION</p><h1>RANKINGS</h1></div>
+        <div id="rankingsContent"></div>
       </section>
 
       <section id="seasonPage" class="page hidden">
-        <div class="page-heading">
-          <div class="eyebrow">YOUR CHAMPIONSHIP JOURNEY</div>
-          <h1>DYNASTY MODE</h1>
-          <p>Build your program into a national champion.</p>
-        </div>
-        <div class="empty-state">Season gameplay is coming in a future update.</div>
+        <div class="page-heading"><p class="eyebrow">YOUR CHAMPIONSHIP JOURNEY</p><h1>DYNASTY MODE</h1></div>
+        <div id="seasonContent"></div>
       </section>
 
+      <section id="trophiesPage" class="page hidden">
+        <div class="page-heading"><p class="eyebrow">YOUR PROGRAM'S HISTORY</p><h1>TROPHY ROOM</h1></div>
+        <div id="trophyContent"></div>
+      </section>
     </section>
   </main>
 
@@ -183,9 +125,9 @@
     <div id="openingContent" class="opening-content"></div>
   </div>
 
-  <footer>COLLEGE DYNASTY · ULTIMATE TEAM</footer>
+  <footer>COLLEGE DYNASTY · BUILD YOUR LEGACY</footer>
 
-<script src="./players.js" defer></script>
-<script src="./game.js" defer></script>
+  <script src="./players.js" defer></script>
+  <script src="./game.js" defer></script>
 </body>
 </html>
