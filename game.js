@@ -566,12 +566,16 @@ function showPage(page) {
     "season"
   ];
 
-  pages.forEach(name => {
-    const element = document.getElementById(name + "Page");
-    if (element) {
-      element.style.display = name === page ? "block" : "none";
-    }
-  });
+pages.forEach(name => {
+  const element = document.getElementById(name + "Page");
+
+  if (element) {
+    const active = name === page;
+
+    element.classList.toggle("hidden", !active);
+    element.style.display = active ? "block" : "none";
+  }
+});
 
   document.querySelectorAll(".nav-tab").forEach(button => {
     button.classList.toggle(
