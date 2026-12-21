@@ -815,7 +815,10 @@ function finishPack() {
 function closeOpening() {
   const overlay = document.getElementById("openingOverlay");
 
-  if (overlay) overlay.style.display = "none";
+ if (overlay) {
+  overlay.style.display = "none";
+  overlay.classList.add("hidden");
+}
 
   pendingCards = [];
   currentPack = null;
