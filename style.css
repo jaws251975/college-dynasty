@@ -1057,3 +1057,306 @@ footer {
   font-size: 12px;
   margin-top: 30px;
 }
+
+
+/* =====================================
+   ANIMATED FOOTBALL FIELD
+===================================== */
+
+#footballGame {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #050505;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.football-game-panel {
+  width: 100%;
+  max-width: 850px;
+  background: #151515;
+  border: 1px solid #bfa15b;
+  padding: 16px;
+  border-radius: 14px;
+}
+
+.football-game-header,
+.football-scoreboard {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.football-game-header button,
+.play-controls button {
+  background: #d5b36a;
+  color: #111;
+  border: 0;
+  padding: 12px 16px;
+  font-weight: bold;
+  border-radius: 5px;
+}
+
+.football-scoreboard {
+  background: #080808;
+  padding: 12px;
+  margin: 15px 0;
+  color: white;
+}
+
+.football-field {
+  height: 360px;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid white;
+  background: repeating-linear-gradient(
+    90deg,
+    #176b35 0px,
+    #176b35 48px,
+    #1b773d 48px,
+    #1b773d 96px
+  );
+}
+
+.field-lines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent 47px,
+    #ffffff66 48px,
+    #ffffff66 50px
+  );
+}
+
+.field-yard {
+  position: absolute;
+  top: 12px;
+  color: #ffffffaa;
+  font-weight: bold;
+}
+
+.yard-20 { left: 20%; }
+.yard-40 { left: 40%; }
+.yard-60 { left: 60%; }
+.yard-80 { left: 80%; }
+
+.endzone {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 12%;
+  background: #123b26;
+  border-left: 3px solid white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  writing-mode: vertical-rl;
+  color: white;
+  font-weight: bold;
+  z-index: 1;
+}
+
+.football-player {
+  position: absolute;
+  width: 35px;
+  height: 75px;
+  z-index: 5;
+  --uniform: #9e1b32;
+}
+
+.qb {
+  left: 18%;
+  top: 48%;
+}
+
+.receiver {
+  left: 38%;
+  top: 25%;
+}
+
+.runner {
+  left: 35%;
+  top: 65%;
+}
+
+.defender {
+  --uniform: #202020;
+}
+
+.defender-one {
+  left: 62%;
+  top: 25%;
+}
+
+.defender-two {
+  left: 65%;
+  top: 68%;
+}
+
+.stick-head {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  left: 10px;
+  top: 0;
+  background: #e6bb91;
+  border: 2px solid #111;
+  border-radius: 50%;
+}
+
+.stick-body {
+  position: absolute;
+  width: 17px;
+  height: 25px;
+  left: 8px;
+  top: 16px;
+  background: var(--uniform);
+  border: 2px solid var(--uniform-secondary, white);
+  border-radius: 5px;
+}
+
+.stick-arm,
+.stick-leg {
+  position: absolute;
+  width: 5px;
+  height: 24px;
+  background: #e6bb91;
+  border: 1px solid #111;
+  border-radius: 4px;
+  transform-origin: top center;
+}
+
+.stick-arm.left {
+  left: 9px;
+  top: 18px;
+  transform: rotate(35deg);
+}
+
+.stick-arm.right {
+  left: 22px;
+  top: 18px;
+  transform: rotate(-35deg);
+}
+
+.stick-leg {
+  top: 39px;
+  height: 26px;
+  background: #111;
+}
+
+.stick-leg.left {
+  left: 10px;
+}
+
+.stick-leg.right {
+  left: 21px;
+}
+
+.player-label {
+  position: absolute;
+  top: 67px;
+  left: -5px;
+  width: 45px;
+  text-align: center;
+  font-size: 9px;
+  color: white;
+  font-weight: bold;
+}
+
+.football-ball {
+  display: none;
+  position: absolute;
+  left: 22%;
+  top: 48%;
+  color: #7b3d15;
+  font-size: 25px;
+  z-index: 8;
+  text-shadow: 0 0 4px white;
+}
+
+.running-route {
+  animation: runRoute 1.5s ease-in-out forwards;
+}
+
+.throwing {
+  animation: throwMotion .5s ease;
+}
+
+.catching {
+  animation: catchMotion .5s ease;
+}
+
+.handing-off {
+  animation: handoffMotion .5s ease;
+}
+
+.pass-ball {
+  display: block;
+  animation: ballPass .9s ease-in-out forwards;
+}
+
+.run-ball {
+  display: block;
+  animation: ballRun .9s ease-in-out forwards;
+}
+
+@keyframes runRoute {
+  0% { transform: translate(0, 0); }
+  35% { transform: translate(45px, -25px); }
+  70% { transform: translate(95px, 5px); }
+  100% { transform: translate(145px, -5px); }
+}
+
+@keyframes throwMotion {
+  50% { transform: rotate(-20deg); }
+}
+
+@keyframes catchMotion {
+  50% { transform: rotate(25deg) scale(1.1); }
+}
+
+@keyframes handoffMotion {
+  50% { transform: rotate(20deg); }
+}
+
+@keyframes ballPass {
+  0% { transform: translate(0, 0) rotate(0); }
+  100% { transform: translate(200px, -80px) rotate(600deg); }
+}
+
+@keyframes ballRun {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(130px, 20px); }
+}
+
+.play-controls {
+  text-align: center;
+  padding: 18px 0 5px;
+}
+
+.play-controls h3 {
+  color: #d5b36a;
+}
+
+.play-controls button {
+  margin: 5px;
+}
+
+@media(max-width: 500px) {
+  .football-field {
+    height: 300px;
+  }
+
+  .football-game-panel {
+    padding: 9px;
+  }
+}
+
